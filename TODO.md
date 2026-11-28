@@ -38,7 +38,8 @@ code and the data* that would otherwise be lost between sessions.
   catch is late; no learner fixes them.** (2026-11-28, opening-catch A/B, kNN, cascade5 chain with
   chain_645_C1.) In /retain/opencatch_sim/ab36 (knn_boxed and the annealed opening-catch arm, seeds 0-3,
   36 attempts each), 44 of 57 dropped attempts start with `ssbank_<hand>_i5_p5_o4_t45_s10` >100 mm off.
-  That throw is bimodal: usually <20 mm, 8-11 % of the time 140-250 mm off in y (the same context
+  That throw is heavy-tailed: median ~10 mm, 8-11 % of the time >80 mm off in y, up to ~250 mm
+  (~3 % beyond 140 mm; 6.0 % >80 mm over ab12 all arms x 8 seeds, 3.4-7.6 % by seed group) (the same context
   in the 534 / 552, `_t50_s3` / `_s6`, never goes bad). The flight is
   ballistic (ls_fit_rmse ~0), the release velocity is off by 200-330 mm/s in y and z, and the
   commanded offset is the same as on good throws. The bad rate does not fall with practice
