@@ -666,3 +666,23 @@ it bites on the robot is open: the tracker may lose the ball near the cup and
 cut the window there. Not checked.
 
 *(Noticed 2026-11-02 while analysing mix48am5.)*
+
+## An early-resolved opening catch can trip strict catch adaptation on a deadline-reused throw
+
+`juggling_residual_learning/jugglers/siteswap_juggler.py:4859` (branch feature/opening-catch-context
+6b9ff6d1, `opening_catch_ask_context`): for a learner whose `context_features` include
+`opening_catch_dxy`/`opening_catch_dt`, the catch that opens the throw is resolved BEFORE the
+learner ask, so `_resolve_catch_targets` (and its `_note_strict_violation`) runs before planning.
+If planning then misses its deadline and an older trajectory is reused, that resolution is never
+planned (the record-fill drop at `throw_scheduler.py:1941` removes the stashes), but under
+`catch_adaptation.strict` a fallback-to-nominal on it has already counted as a violation and can
+stop the attempt. The stored memory row also carries an `opening_catch_*` context from a catch the
+executed trajectory never had. Only opted-in learners with strict on are affected; no recorded run
+uses that combination (code review 2026-11-28).
+
+**Fix:** defer `_note_strict_violation` for an early resolve until `_plan_throw` consumes the cache
+(store the violation with `_preresolved_catch`), and zero the ask features on the reuse path, or
+mark the memory row.
+
+**Why deferred:** the feature is still in sim evaluation (opening_catch A/B); strict mode is off in
+every config that uses it.
