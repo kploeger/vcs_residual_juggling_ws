@@ -34,6 +34,23 @@ code and the data* that would otherwise be lost between sessions.
      Data: docker_retain/exact_square/jrl_645/data/sim/real_robot/siteswap_sequence; logs simab/;
      runner: untracked manifest_simab.yaml (sim copy, prompts+plots off, run_order = the two rungs).
 
+- [ ] **Direct sim: most 645 drops are release outliers on the 4 after a caught 5, more often when that
+  catch is late; no learner fixes them.** (2026-11-28, opening-catch A/B, kNN, cascade5 chain with
+  chain_645_C1.) In /retain/opencatch_sim/ab36 (knn_boxed and the annealed opening-catch arm, seeds 0-3,
+  36 attempts each), 44 of 57 dropped attempts start with `ssbank_<hand>_i5_p5_o4_t45_s10` >100 mm off.
+  That throw is bimodal: usually <20 mm, 4-6 % of the time 140-250 mm off in y. The flight is
+  ballistic (ls_fit_rmse ~0), the release velocity is off by 200-330 mm/s in y and z, and the
+  commanded offset is the same as on good throws. The bad rate does not fall with practice
+  (boxed 23/589, 31/600, 29/599 per 12-attempt block). It rises with the opening catch's lateness:
+  2 % for catch dt < 0, 5-7 % at 0-5 ms late, 10 % beyond 5 ms (ab12, all arms, 2369 throws). Catch
+  position does not separate good from bad. Seed 0's right hand is worst (40/242 in ab12). The c075 A/B above
+  dropped at the same throw numbers on its seed 0 (113/119, six_carry_012; different DR and learner, not
+  checked whether it is the same throw), and c075 went 35/36. Suspected (unchecked):
+  too little dwell after a late catch, so the ball has not settled at release. Next: look at the
+  ball-in-hand motion before release on a bad vs a good throw (attempt pkl + npz in ab12), and rerun
+  the A/B on c075, which may remove it. Details: /retain/real_20261008/analysis_knn_catch/README.md
+  "What the remaining 645 drops are".
+
 - [ ] **The left 534 four-after-five vetoes under the Fs wide-hands geometry, not
   per se.** (2026-09-14 19:05, from a supervisor cross-check.) Direct MuJoCo,
   cascade5 chain, 534 at throws 52-63: WITHOUT narrow_Fs_widehands.yaml 2/2,
