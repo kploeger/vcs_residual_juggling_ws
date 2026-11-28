@@ -38,17 +38,22 @@ code and the data* that would otherwise be lost between sessions.
   catch is late; no learner fixes them.** (2026-11-28, opening-catch A/B, kNN, cascade5 chain with
   chain_645_C1.) In /retain/opencatch_sim/ab36 (knn_boxed and the annealed opening-catch arm, seeds 0-3,
   36 attempts each), 44 of 57 dropped attempts start with `ssbank_<hand>_i5_p5_o4_t45_s10` >100 mm off.
-  That throw is bimodal: usually <20 mm, 4-6 % of the time 140-250 mm off in y. The flight is
+  That throw is bimodal: usually <20 mm, 8-11 % of the time 140-250 mm off in y (the same context
+  in the 534 / 552, `_t50_s3` / `_s6`, never goes bad). The flight is
   ballistic (ls_fit_rmse ~0), the release velocity is off by 200-330 mm/s in y and z, and the
   commanded offset is the same as on good throws. The bad rate does not fall with practice
-  (boxed 23/589, 31/600, 29/599 per 12-attempt block). It rises with the opening catch's lateness:
-  2 % for catch dt < 0, 5-7 % at 0-5 ms late, 10 % beyond 5 ms (ab12, all arms, 2369 throws). Catch
-  position does not separate good from bad. Seed 0's right hand is worst (40/242 in ab12). The c075 A/B above
+  (boxed 23/301, 31/312, 29/311 per 12-attempt block). It rises with the opening catch's lateness:
+  4.5 % for catch dt < 0, 11 % at 0-4 ms late, 17 % beyond 4 ms (ab12, all arms, 1217 throws). Catch
+  position does not separate good from bad. Seed 0's right hand is worst (40/146 in ab12). The c075 A/B above
   dropped at the same throw numbers on its seed 0 (113/119, six_carry_012; different DR and learner, not
-  checked whether it is the same throw), and c075 went 35/36. Suspected (unchecked):
-  too little dwell after a late catch, so the ball has not settled at release. Next: look at the
-  ball-in-hand motion before release on a bad vs a good throw (attempt pkl + npz in ab12), and rerun
-  the A/B on c075, which may remove it. Details: /retain/real_20261008/analysis_knn_catch/README.md
+  checked whether it is the same throw), and c075 went 35/36. Ball in hand
+  (/retain/opencatch_sim/release645/rel_ball_hand_right.png): after the catch the ball rolls 10-30 mm
+  up the cup wall during the carry; on bad throws it climbs further and is still rolling at release
+  (-0.24 m/s relative to the hand in y, 4-5 mm off the cup point); catch impact 2.5 ms later.
+  Hardware (14 std__* runs, 704 of these throws): heavier tail than the 534/552 context (right 12 % >80
+  mm), and the opening catch predicts it there too: 18 % when > 4 ms late, 28 % when > 65 mm off,
+  1-11 % otherwise. Next: rerun the sim A/B on c075 (may remove it); try a longer dwell / earlier
+  catch for that beat; check whether hardware's tail is also release velocity (velocity_error). Details: /retain/real_20261008/analysis_knn_catch/README.md
   "What the remaining 645 drops are".
 
 - [ ] **The left 534 four-after-five vetoes under the Fs wide-hands geometry, not
