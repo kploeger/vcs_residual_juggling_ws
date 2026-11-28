@@ -596,6 +596,13 @@ code and the data* that would otherwise be lost between sessions.
 
 ### Instrumentation
 
+- [ ] **Runner seed dirs do not record the code commit they ran.** (2026-11-28, opening-catch
+  session.) `meta.json` / `args.json` / `config.json` of a learn_40__siteswap run have no git
+  sha or dirty flag (checked `/retain/opencatch_sim/ab12/knn_boxed/seed00/*.json`). Runs from
+  a worktree whose code changes between seeds can only be dated against commit times by hand
+  (done in `/retain/opencatch_sim/README.md`). Proposed: write `git rev-parse HEAD` plus
+  `git status --porcelain` of the imported package root into meta.json at run start.
+
 - [ ] **Real-robot siteswap-sequence "success" misses balls dropped late in the
   sequence.** (2026-11-10, TLL_video_editor, while looking for a clean streak to
   film.) Four attempts that the clip index
