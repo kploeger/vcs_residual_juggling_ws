@@ -53,8 +53,13 @@ code and the data* that would otherwise be lost between sessions.
   (-0.24 m/s relative to the hand in y, 4-5 mm off the cup point); catch impact 2.5 ms later.
   Hardware (14 std__* runs, 704 of these throws): heavier tail than the 534/552 context (right 12 % >80
   mm), and the opening catch predicts it there too: 18 % when > 4 ms late, 28 % when > 65 mm off,
-  1-11 % otherwise. Next: rerun the sim A/B on c075 (may remove it); try a longer dwell / earlier
-  catch for that beat; check whether hardware's tail is also release velocity (velocity_error). Details: /retain/real_20261008/analysis_knn_catch/README.md
+  1-11 % otherwise. Hardware ball in hand (raw OptiTrack markers minus hand,
+  /retain/real_20261008/analysis_knn_catch/release645_hw/): same event as sim. Right hand, the ball rolls
+  sideways in the cup during the carry (max |dy| 22 mm bad vs 13.5 good; 534/552 same context 10-11 mm,
+  no good/bad difference) and is still moving at release (y IQR 0.49 vs 0.05 m/s); when it moves
+  > 0.4 m/s vs usual (17 % of throws) 55 % land > 80 mm off, vs 4-6 % otherwise. Dwell 228 ms (645)
+  vs 252 ms (534/552). Next: rerun the sim A/B on c075 (may remove it); try a longer dwell / earlier
+  catch / gentler lateral carry for that beat. Details: /retain/real_20261008/analysis_knn_catch/README.md
   "What the remaining 645 drops are".
 
 - [ ] **The left 534 four-after-five vetoes under the Fs wide-hands geometry, not
