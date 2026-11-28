@@ -51,15 +51,19 @@ code and the data* that would otherwise be lost between sessions.
   (/retain/opencatch_sim/release645/rel_ball_hand_right.png): after the catch the ball rolls 10-30 mm
   up the cup wall during the carry; on bad throws it climbs further and is still rolling at release
   (-0.24 m/s relative to the hand in y, 4-5 mm off the cup point); catch impact 2.5 ms later.
-  Hardware (14 std__* runs, 704 of these throws): heavier tail than the 534/552 context (right 12 % >80
+  Hardware (13 std__* runs, 704 of these throws): heavier tail than the 534/552 context (right 12 % >80
   mm), and the opening catch predicts it there too: 18 % when > 4 ms late, 28 % when > 65 mm off,
   1-11 % otherwise. Hardware ball in hand (raw OptiTrack markers minus hand,
   /retain/real_20261008/analysis_knn_catch/release645_hw/): same event as sim. Right hand, the ball rolls
   sideways in the cup during the carry (max |dy| 22 mm bad vs 13.5 good; 534/552 same context 10-11 mm,
   no good/bad difference) and is still moving at release (y IQR 0.49 vs 0.05 m/s); when it moves
-  > 0.4 m/s vs usual (17 % of throws) 55 % land > 80 mm off, vs 4-6 % otherwise. Dwell 228 ms (645)
-  vs 252 ms (534/552). Next: rerun the sim A/B on c075 (may remove it); try a longer dwell / earlier
-  catch / gentler lateral carry for that beat. Details: /retain/real_20261008/analysis_knn_catch/README.md
+  > 0.4 m/s vs usual (15 % of right-hand throws) 56 % land > 80 mm off, vs 4 % otherwise. Dwell 228 ms (645)
+  vs 252 ms (534/552). The worse hardware tail, the 6 after a 4 (i6_p4_o6: 14.5 % / 25 % > 80 mm),
+  is NOT rolling (13-14 % of its bad throws rolled): its landing follows the opening catch offset
+  about 1:1 (R2 ~0.4 on the core; hand at release on nominal, error is release velocity). That is
+  what the kNN catch block compensates (28 % of its offline gain); a per-key linear feed-forward
+  only gets half of it (37.1 -> 35.2 mm vs 33.4). Next: rerun the sim A/B on c075 (may remove the
+  rolling); try a longer dwell / earlier catch / gentler lateral carry for that beat. Details: /retain/real_20261008/analysis_knn_catch/README.md
   "What the remaining 645 drops are".
 
 - [ ] **The left 534 four-after-five vetoes under the Fs wide-hands geometry, not
