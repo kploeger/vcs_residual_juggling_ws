@@ -33,6 +33,13 @@ code and the data* that would otherwise be lost between sessions.
      Caveat: rwam's juggle_planning predates 2026-10-28, so funnel configs were inactive in BOTH arms.
      Data: docker_retain/exact_square/jrl_645/data/sim/real_robot/siteswap_sequence; logs simab/;
      runner: untracked manifest_simab.yaml (sim copy, prompts+plots off, run_order = the two rungs).
+  -> Direct sim, opening-catch chain stack + kick 0.025 (2026-11-29, knn_boxed, seeds 0-3 x 12, same
+     draws as /retain/opencatch_sim/ab12_kick025): no systematic rolling in the hand. Ball-minus-hand
+     xy speed > 0.15 m/s at release in the 645: 6.9 % (six_carry_012) -> 0.3 % (c075); the 4 after a
+     caught 5 0 % (was 15-23 %); > 80 mm off 4.5 -> 0.8 %; drops 13 -> 6 / 48. 5 of the 6 c075 drops
+     are at the exit seam: beat 118 (last 4, released from |y| 0.33) and beat 120 (first spelled-out
+     tail 5, own per-beat learner, |y| 0.09). /retain/sim645/README.md, ball_in_cup/. The campaign
+     (catch features x Dirac terms, J / d regularization) now runs on c075.
 
 - [ ] **Direct sim: most 645 drops are release outliers on the 4 after a caught 5, more often when that
   catch is late; no learner fixes them.** (2026-11-28, opening-catch A/B, kNN, cascade5 chain with
@@ -62,8 +69,9 @@ code and the data* that would otherwise be lost between sessions.
   is NOT rolling (13-14 % of its bad throws rolled): its landing follows the opening catch offset
   about 1:1 (R2 ~0.4 on the core; hand at release on nominal, error is release velocity). That is
   what the kNN catch block compensates (28 % of its offline gain); a per-key linear feed-forward
-  only gets half of it (37.1 -> 35.2 mm vs 33.4). Next: rerun the sim A/B on c075 (may remove the
-  rolling); try a longer dwell / earlier catch / gentler lateral carry for that beat. Details: /retain/real_20261008/analysis_knn_catch/README.md
+  only gets half of it (37.1 -> 35.2 mm vs 33.4). Next: try a longer dwell / earlier catch / gentler
+  lateral carry for that beat on the six_carry_012 layout (on c075 the rolling is gone in sim, see
+  the c075 item above, 2026-11-29). Details: /retain/real_20261008/analysis_knn_catch/README.md
   "What the remaining 645 drops are".
 
 - [ ] **The deployed kNN kernel (knn_boxed) leaves a late per-key offset of ~10 mm; the opening-catch
