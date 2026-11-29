@@ -66,6 +66,19 @@ code and the data* that would otherwise be lost between sessions.
   rolling); try a longer dwell / earlier catch / gentler lateral carry for that beat. Details: /retain/real_20261008/analysis_knn_catch/README.md
   "What the remaining 645 drops are".
 
+- [ ] **The deployed kNN kernel (knn_boxed) leaves a late per-key offset of ~10 mm; the opening-catch
+  block or the tuned base kernel removes ~40 % of it.** (2026-11-29, opening-catch A/B.) Direct sim with
+  the hardware-matched kick (0.025), 3 -> 645 chain, 4 seeds x 36 attempts
+  (/retain/opencatch_sim/ab36_kick025_analysis_5arms/pairwise_bins.txt): trimmed per-key offset at 64+
+  throws per key 8.3 mm (boxed), 8.2 (key penalty 9 only), 5.0 (boxed + catch block, 40 mm / 10 ms),
+  5.0 (tuned: k 20, h_y 0.9, key penalty 2.75, no catch), 4.5 (tuned + catch); 4/4 seeds each. Noise
+  around the key mean ~27 mm in all arms (the kick). Hardware std__knn_boxed runs leave 10.0 mm at 16-63
+  throws per key (12.5 / 8.7 / 8.9) vs 23.7 mm noise (`_probe/hw_offset.py` in jrl_opencatch,
+  /retain/real_20261008/analysis_knn_catch/hw_offset_vs_exposure.txt). Next: the kernel for the next
+  hardware kNN run is Kai's call (options in analysis_knn_catch/MORNING_2026-11-29.md). Costs: the 40 mm
+  / key-penalty-9 arm is +13 % noisier on the first 4 throws of a key (the key penalty) and the catch
+  block +6 % on throws 4-15; the tuned kernel with catch has no early cost (8 seeds x 12, p > 0.4).
+
 - [ ] **The left 534 four-after-five vetoes under the Fs wide-hands geometry, not
   per se.** (2026-09-14 19:05, from a supervisor cross-check.) Direct MuJoCo,
   cascade5 chain, 534 at throws 52-63: WITHOUT narrow_Fs_widehands.yaml 2/2,
