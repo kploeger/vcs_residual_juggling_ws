@@ -74,6 +74,20 @@ code and the data* that would otherwise be lost between sessions.
   the c075 item above, 2026-11-29). Details: /retain/real_20261008/analysis_knn_catch/README.md
   "What the remaining 645 drops are".
 
+- [ ] **Every kNN config on the main line still carries the similarity-key term (cross_key_penalty 1.0);
+  Kai, 2026-11-29: no kNN may use the similarity bank.** The kNN is release position + takeoff velocity,
+  plus optionally the throw-number Dirac (cross_throw_penalty). The key term came in 2026-09-15 (jrl
+  0147513d, "same-throw data should pop out" read as same similarity key) and every 2026-10-08 hardware
+  kNN run carried it (/retain/real_20261008/siteswap_sequence/std__knn_{boxed,perthrow}__*/config.json:
+  key 1.0; perthrow also beat 1.0). Still set on jrl main-line configs: experiments/configs/
+  learn_40__siteswap/cmp_b_boxed.yaml:274, real_robot/siteswap_sequence/configs/learner_knn_boxed.yaml:158,
+  learner_knn_perthrow.yaml:172, learner_knn_pattern.yaml:66, real_robot/motion_bo/configs/
+  _knn_pattern_dwell.yaml:22 (+ learner_knn_opencatch.yaml key 9 on the opening-catch branches). Also
+  context annealing counts rows per similarity key (memory_based.py, n_key in the ask path). Every
+  kNN result with those configs (hardware 10-08, the opening-catch study below, its tuned kernel) is
+  with the key term. The sim645 campaign moved to key 0 (jrl 9035bfbe, /retain/sim645/README.md).
+  Next: set 0 in those files (provenance branches keep what ran), after checking with whoever runs
+  motion_bo / pattern configs.
 - [ ] **The deployed kNN kernel (knn_boxed) leaves a late per-key offset of ~10 mm; the opening-catch
   block or the tuned base kernel removes ~40 % of it.** (2026-11-29, opening-catch A/B.) Direct sim with
   the hardware-matched kick (0.025), 3 -> 645 chain, 4 seeds x 36 attempts
