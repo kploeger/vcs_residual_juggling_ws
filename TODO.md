@@ -893,6 +893,16 @@ code and the data* that would otherwise be lost between sessions.
 
 ### Planning
 
+- [ ] **Two tempos that round to the same 1 ms key crash the NLP build** (2026-12-03, curriculum session). NLP keys are
+  `catch_and_throw@%.3f`, built once per distinct float duration; two different floats with the same 3-decimal key hit
+  juggle_planning's `assert key not in self.catch_and_throw_configs` ("Catch-and-throw NLP for key
+  'catch_and_throw@0.470' already built"). Seen with the ramp10 rung and the 645 at 0.47: the ramp's transition
+  trajectory between its 0.468 and 0.473 beats averages to 0.4705 -> key 0.470 (`/retain/curriculum_method/tempo645/
+  _aborted_seeding/t0.47.log`, traceback through siteswap_juggler._build_tempo_variant_nlps). Same for a 645 at 0.49 /
+  0.50 (its seams average with 0.45 to 0.470 / 0.475). Fix: quantize durations to the key's resolution before
+  collecting them (one NLP per key), or key with more decimals. Workaround: pick tempos whose own and seam-average
+  keys are new.
+
 - [x] **A tossed 0 is the held-0 rest cycle: implement the empty-handed toss.**
   DROPPED (Kai, 2026-10-28 10:05): "let's only keep the held 0s", so there
   is no stand-in motion to invent, and two versions (held/tossed 2) instead
