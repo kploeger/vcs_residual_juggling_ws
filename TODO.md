@@ -844,6 +844,25 @@ code and the data* that would otherwise be lost between sessions.
   and the apex (~0.11 s)?
 
 
+### Startup speed (2026-12-03 night, TLL_planner_eval) -- three branches waiting for Kai's go
+
+- [ ] **Decide: ship the startup speedup to Ball.** Evidence and numbers in
+  docker_retain/curriculum_method/startup/README.md. Cold start of the curriculum rung on Thales was
+  88 s NLP build + 218 s seeding (+ 534 s compiles after a structural change).
+  - jrl `startup-speedup` (8fc5d489): seeding in worker processes (218 -> 55 s with 4 workers on Thales,
+    RAM-bound; same 11356 seeds, identical online iterations per throw over 140 throws), ~30 runtime-only
+    cfg paths out of the snapshot/seed fingerprints, the Sobol capacity fix. CHANGES THE SEEDS (worker
+    seeding: each key from the pre-seeding caches) -> not mid-campaign without Kai.
+  - tp `aot-structure-index` (ad93429): compiled NLPs found by structure, no C generated: base NLP build
+    81 s -> ~5 s with the index warm; 140-throw run plans identical iterations (632 = 632, 0 of 142 throws
+    differ). Needs jrl 8fc5d489 (identities from aot_so_path) for the seed disk cache to keep its keys.
+  - tp `aot-function-size-estimate` (2c32189): compile budget from the largest function (<= 4 MB) instead
+    of the file size; ~2x the parallel compiles for today's NLPs. RAM safety on the shared desktop:
+    gccsurvey.tsv (26 files) keeps every peak >= 1.45x below the budget, but it is Kai's call.
+- [ ] **trajectory_planning master: tests/test_kinematics.py::TestKinematics::test_ikin fails** (tool
+  position off by ~1e-6 against a tight tolerance; same on master 004da5d and both branches above). Found
+  2026-12-03 night, not investigated.
+
 ### Process
 
 - [x] DONE 2026-11-22 (pushed). **Push jrl `8dd0ef18` (analysis/error-propagation-real) once GitLab works again.**
