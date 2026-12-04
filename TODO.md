@@ -844,9 +844,21 @@ code and the data* that would otherwise be lost between sessions.
   and the apex (~0.11 s)?
 
 
-### Startup speed (2026-12-03 night, TLL_planner_eval) -- three branches waiting for Kai's go
+### Startup speed (2026-12-03 night, TLL_planner_eval) -- MERGED + on Ball 2026-12-04
 
-- [ ] **Decide: ship the startup speedup to Ball.** Evidence and numbers in
+- [x] DONE 2026-12-04 13:35 (Kai: "Make sure it works, and then merge and deploy to Ball"). jrl main =
+  8fc5d489, tp master = 9262102 (aot-startup: both tp branches + "a failed index lookup is a miss" from the
+  review), Ball pulled both. Combined test on Thales (startup/README.md, "Combined, merged and deployed"):
+  structural change -> 28 compiled (0 failed), 44 by structure, worker seeding 5.3x, 57 warmed, 8/8 throws;
+  same cfg again -> 116/116 by structure, NLP build 7.4 s, 52 s to attempt 1. First start on Ball is cold
+  (new fingerprint, empty index), later ones fast. Full jrl suite on main: startup/fullsuite_main.log.
+- [ ] **Low: planner_snapshot_dir is in the snapshot + seed fingerprints**, so pointing a run at another
+  snapshot dir reseeds (combo1 -> combo2, 2026-12-04). Conservative and harmless in normal use (the dir
+  does not change); a candidate for FINGERPRINT_RUNTIME_ONLY if A/B runs with separate dirs get common.
+- [ ] **Compile parallelism on Thales is RAM-bound by the other sessions**: combo1 compiled 28 objects
+  one at a time (MemAvailable ~16 GB -> 8 GB budget; largest-function estimate 4.46 GB per 7-8 MB file,
+  measured ~2 GB per gcc). Ball (~50 GB free) gets ~5 at once. Nothing to fix; expect ~40 s per new object.
+- [x] (superseded by the DONE line above) **Decide: ship the startup speedup to Ball.** Evidence and numbers in
   docker_retain/curriculum_method/startup/README.md. Cold start of the curriculum rung on Thales was
   88 s NLP build + 218 s seeding (+ 534 s compiles after a structural change).
   - jrl `startup-speedup` (8fc5d489): seeding in worker processes (218 -> 55 s with 4 workers on Thales,
