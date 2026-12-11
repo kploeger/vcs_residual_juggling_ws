@@ -3798,14 +3798,18 @@ Open ends found on the way (evidence in the README section named):
   and `pretouchdown_in3_80_110ms.yaml` (seam +27 to +33 mm, no catch under 27 mm). Peak hand acceleration per
   pattern unchanged to 0.2 g. The rung's manifest and `in_force` block are NOT changed: that is Kai's call, since
   the rung is what ran on the robot.
-- [ ] **The pre-touchdown cone is met ~30 ms later than its configured instant** (2026-12-11, `cup_approach.py
-  --desired -v` on direct-sim runs `thales_direct_curr_sync`, `thales_direct_cone_c2`, `_c3`, throws 59 and 65).
-  Measured off-axis angle of the ball in the cup frame, from the COMMANDED joint angles, against the time the
-  ball reaches the hand point: configured 80 ms -> 11-13 deg at -80 ms and 5.1-5.2 deg at -50 ms; configured
-  110 ms -> 13-18 deg at -110 ms and 3-7 deg at -80 ms; configured 80 + 110 ms -> 5 deg at -80 and at -50 ms. So
-  "80 ms" on the robot rung acts as ~50 ms before arrival. Cause not found (constraint gets `t_contact=t_catch`,
-  `x_ball_contact=x_catch`, hand frame = tool frame, cone_angle 5 deg; interpolation is the trajectory's own).
-  Until it is, read every `t_before_contact` as about 30 ms optimistic.
+- [ ] **The mid-cycle replan drops the throw's context overrides: decide on the fix** (found 2026-12-11; jrl
+  branch `replan-context-overrides`, one commit on top of `sync-siteswap`, NOT merged). `_run_mid_cycle_replan`
+  (`catch_pipeline.py`) calls `_plan_catch_and_throw_trajectory` without `constraint_overrides`, so a replanned
+  tail is solved on the built defaults; the seeding of the same NLPs does pass them. Evidence, direct sim,
+  curriculum rung, `cup_approach.py --desired -v`, throws 59 and 65 (incoming 3s, check configured at 80 ms):
+  replan on (as on the robot, `thales_direct_curr_sync`) the 5 deg cone is met at -50 ms (11-13 deg at -80 ms);
+  replan off (`thales_direct_noreplan`) at -80 ms; replan on with the fix (`thales_direct_replanfix_base`, 2/2 x
+  140 throws, 236 replans, 0 rejected) at -80 ms. So every replanned incoming-3 catch on the robot ran the default
+  50 ms check, and the moves 66.7 -> 80 ms of 2026-12-03 acted on the first plan only. The fix changes every
+  replanned throw that has a context override, on the robot too. Not yet run with the fix: the ROS sim, and the
+  two incoming-3 overlays (the direct-sim runs were stopped when Kai moved the focus to the sync sequence).
+  Parked on Kai's word (2026-12-11 21:08: "don't focus on that 3 right now").
 - [ ] **The sync demo under the curriculum kNN arm's settings drops at throw 110 in the ROS sim, every attempt**
   (`ball_ros_demo_{base,new}_p_s{0,1,2}`, 12/12 each "dropped before throw 110"; direct sim
   `thales_demo_currknn_build_replan2` attempt 1 before throw 114). `cup_approach.py` on the direct-sim run: throws
