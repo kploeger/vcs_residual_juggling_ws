@@ -3772,6 +3772,20 @@ Open ends found on the way (evidence in the README section named):
   (`catch_pipeline.py:113 TRACK_UPDATE_LEAD_S = 0.050`, `experiments/real_robot/siteswap_sequence/configs/
   planning_lead_050.yaml`): 1536 of 1848 throws of `ball_ros_planned_stagger_s0` have it within 0 to 2 ms of the
   window opening, and the learner's ask then takes 3.9 ms instead of 1.9. Kai's config, not changed.
+- [ ] **Pin the code behind the December robot curriculum runs** (Kai, 2026-12-11: changing the pipeline is fine "as
+  long as we can tag the commits that were used for the on robot curriculum siteswap experiments").
+  `docs/PROVENANCE.md` has no row after 2026-11-05 and no robot row after October. What ball's robot checkout was at,
+  from its reflog (read 2026-12-11 18:53 CET; `git reflog --date=iso-local` in
+  `ball:~/Projects/residual_ws/python_packages/<repo>`, all fast-forward pulls of main / master, local time CET):
+  - jrl `main`: 47d55502 from 12-03 11:36, then 26 pulls that day up to 3747b27e (21:49); 12-04: 8fc5d489 (13:29),
+    f7d074b2 (15:50), 8a435286 (19:02), af3a7dc1 (19:38), 3127dc62 (20:00), 3bc872fb (21:52); 12-05: 7e401160 (18:56);
+    12-06: 86026114 (15:30), c7e04293 (16:22), e8a79e91 (18:54), 679e981a (21:41), 89011973 (22:16, still HEAD).
+  - juggle_planning `master`: 68979ea since 12-06 16:27 (no earlier December entry in the reflog).
+  - trajectory_planning `master`: 9262102 from 12-04 13:29, d8dcb55 (ikin backtracking) from 12-06 16:27.
+  To do: match each run's start time (`/retain/curriculum_method/real_2026120*`, `data/real/real_robot/
+  curriculum_sequence`) to its jrl HEAD, add `provenance/robot-curriculum-sequence-<date>` branches and the
+  PROVENANCE.md rows. All commits are ancestors of main, so nothing is lost meanwhile. Blocked today: git.ias does not
+  answer (Kai: likely a rate block after a busy day, back tomorrow).
 - [ ] **`logging_cfg.throw_details: on_warning` (new default) has not written a warning in a real run yet**: the
   write-out is covered by `tests/test_throw_detail.py` only (direct sim dropped nothing in 3 attempts). Check the first
   ROS run that has an open-loop throw or a drop.
