@@ -3747,8 +3747,10 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   22 cm long and 59 ms early; the kNN learner answers with -0.21 / -0.11 / +0.39 m/s, and the first-throw NLP
   then swings the hand back to x 0.20 m and across to y +0.14 m (0.49 / -0.07 at offset 0) with the ball leaving
   the cup; since the throw is then never measured the learner stays there (attempts 3 to 12 identical). Direct
-  sim needs +0.01 m/s and has no such wind-up. Being tried: the rung's stack (`ball_ros_rung_whippy_l085_c0.05`).
-- [ ] **(6x,6x) "whippy" pattern: runs in direct sim (both variants); not yet through ROS.** Kai: "nearly
+  sim needs +0.01 m/s and has no such wind-up. Under the rung's settings (`contact_force_cone`) it does not happen: `ball_ros_rung_whippy_l085_c0.05`
+  .SSSSSSSSSSS, every flight measured, first-throw hand stays at x >= 0.49 m (offset -0.26 / -0.15 / +0.32 m/s, 28
+  hits of the +-0.4 m/s offset bound over the run). Open only for the walk stack; the fixed-lead whippy has no 7.
+- [ ] **(6x,6x) "whippy" pattern: runs in direct sim and through ROS (rung's settings); heights being brought closer.** Kai: "nearly
   synchronous 6s crossing each other, but we can avoid collisions by being slightly offset in time, and maybe also
   having slightly different dwell ratios per hand, so the throw heights are not too differently high." Built
   2026-12-11 on jrl branch `whippy` (not merged; worktree `/retain/sync_siteswap/jrl_whippy`):
@@ -3757,8 +3759,19 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   `ball_whippy_l085_c05b` 5/5 attempts x 90 throws (video V13). Scan: the balls clear (8 to 10 cm) when the 6
   released first also flies longer; with the catches exactly together (lead 1.00) and the early hand holding 44 ms
   longer (ratio 0.60) the apexes are 11 cm apart, against 17 cm at lead 0.85 with equal dwell. Open:
-  - through the ROS sim: NOT working yet. Walk stack, 6-ball sim: `ball_ros_whippy_l085_c0.05` 0 valid
-    completions of 12 (no timing issue: 0 open-loop, 0 late; see the two items above);
+  - through the ROS sim (ball, 6-ball sim, 12 attempts each): walk stack `ball_ros_whippy_l085_c0.05` 0 valid of 12
+    (see the two items above); rung's settings `ball_ros_rung_whippy_l085_c0.05` .SSSSSSSSSSS; the FIXED pattern
+    (below) `ball_ros_rung_whippy_fixed_l085_c0.05` SSSSSSSSSSSS, 0 open-loop, 0 late, window -> planned median
+    7.7 / max 12.3 ms, every flight measured;
+  - done (Kai 2026-12-11: "We only want a fixed pattern close to sync ... No need to change phase gap between
+    hands"): a chain may open with a lead (`SiteswapJuggler._second_arm_start_delay`), `whippy.py --fixed`, branch
+    `whippy-fixed-lead`; direct sim 5/5 (walk stack) and 3/3 (rung), V17;
+  - heights (Kai 2026-12-11: "I'd like both balls to fly closer to the same height"): in one plane the gap between
+    the surfaces is the apex difference minus a ball, so 5 cm costs 11 to 13 cm of height difference (lead 0.85 as
+    run: 17.8 cm measured). `Section.depth` / `whippy.py --depth` puts the arcs in front of each other: lead 0.95,
+    arcs 11 cm apart in depth, `thales_whippy_fixed_l095_x055_knn_rung` 3/3, apexes 6.0 cm apart, closest balls
+    4.1 cm (V18). Open: lead 0.85 + early dwell 0.35 at one height (running), ROS, and whether each hand carrying
+    its ball 11 cm in depth suits the robot;
   - done: the sync-catch variant in direct sim, lead 1.00 / early dwell 0.60, `thales_whippy_l100_d060` 5/5 x 90
     throws (V14);
   - the enumerate-seeding walk takes `t_catch` from `cfg.dwell_ratio` (`siteswap_juggler.py` ~2388 / 2441 / 2502 /
