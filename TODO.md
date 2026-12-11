@@ -3734,7 +3734,21 @@ back) runs in direct MuJoCo (18/18 attempts, 3 seeds) and through the ROS sim on
 `jrl experiments/sync_siteswap/README.md`; runs in `/retain/sync_siteswap/runs/`.
 
 Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the current sequence works:
-- [ ] **(6x,6x) "whippy" pattern: runs in direct sim; ROS and the sync-catch variant open.** Kai: "nearly
+- [ ] **An attempt counts as successful with a ball missing from before the first release** (ROS sim,
+  `ball_ros_whippy_l085_c0.05` attempts 9 and 10: "successful: 90 throws"). The from-rest first throw flung ball 0
+  out of the cup 0.2 s before its release (`hand_right` vs `ball_0` in the npz: hand at x 0.37 / ball at 0.32,
+  y 0.10 / 0.17 at -0.2 s); every later catch of ball 0 "fell back to nominal (no_usable_prediction)" (throws 7,
+  12, 19, 31, 36, 48, 67, 72, 79, 84), "Throw 0 measurement not used", no drop was attributed ("floor-drop ...
+  matches no Ball object; nothing marked dropped" in other attempts), and the attempt ran to the end with five
+  balls. `timing_issues.py` shows it as "nominal fallback 52". Any ROS success count should be read next to that
+  number until the drop detection attributes such a ball (the demo runs have 0).
+- [ ] **A from-rest first throw of a 7 in the ROS sim: the learner's correction makes the wind-up fling the ball
+  out** (walk stack, no `contact_force_cone`). `ball_ros_whippy_l085_c0.05`: attempt 1 (offset 0) lands throw 0
+  22 cm long and 59 ms early; the kNN learner answers with -0.21 / -0.11 / +0.39 m/s, and the first-throw NLP
+  then swings the hand back to x 0.20 m and across to y +0.14 m (0.49 / -0.07 at offset 0) with the ball leaving
+  the cup; since the throw is then never measured the learner stays there (attempts 3 to 12 identical). Direct
+  sim needs +0.01 m/s and has no such wind-up. Being tried: the rung's stack (`ball_ros_rung_whippy_l085_c0.05`).
+- [ ] **(6x,6x) "whippy" pattern: runs in direct sim (both variants); not yet through ROS.** Kai: "nearly
   synchronous 6s crossing each other, but we can avoid collisions by being slightly offset in time, and maybe also
   having slightly different dwell ratios per hand, so the throw heights are not too differently high." Built
   2026-12-11 on jrl branch `whippy` (not merged; worktree `/retain/sync_siteswap/jrl_whippy`):
@@ -3743,8 +3757,10 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   `ball_whippy_l085_c05b` 5/5 attempts x 90 throws (video V13). Scan: the balls clear (8 to 10 cm) when the 6
   released first also flies longer; with the catches exactly together (lead 1.00) and the early hand holding 44 ms
   longer (ratio 0.60) the apexes are 11 cm apart, against 17 cm at lead 0.85 with equal dwell. Open:
-  - through the ROS sim (6 balls: `ball_whippy_ros.sh` relaunches the sim with `mj_num_balls:=6`);
-  - the sync-catch variant in sim (`out/whippy_l1.0_d0.60_c0.05.chain.json`, `thales_whippy_l100_d060`);
+  - through the ROS sim: NOT working yet. Walk stack, 6-ball sim: `ball_ros_whippy_l085_c0.05` 0 valid
+    completions of 12 (no timing issue: 0 open-loop, 0 late; see the two items above);
+  - done: the sync-catch variant in direct sim, lead 1.00 / early dwell 0.60, `thales_whippy_l100_d060` 5/5 x 90
+    throws (V14);
   - the enumerate-seeding walk takes `t_catch` from `cfg.dwell_ratio` (`siteswap_juggler.py` ~2388 / 2441 / 2502 /
     3633), so seeds for the early hand's own dwell (and for a hold beat) sit at the wrong catch time; seed quality
     only, the run uses `grid.catch_offset` (code review 2026-12-11);
@@ -3820,6 +3836,12 @@ Open ends found on the way (evidence in the README section named):
   replanned throw that has a context override, on the robot too. Not yet run with the fix: the ROS sim, and the
   two incoming-3 overlays (the direct-sim runs were stopped when Kai moved the focus to the sync sequence).
   Parked on Kai's word (2026-12-11 21:08: "don't focus on that 3 right now").
+  **Against merging it as it is (2026-12-11 night):** the sync demo with the 80 + 110 ms incoming-3/-4 check
+  completes 2/2 without the fix (`thales_demo_knn_d3`: throws 111 / 115 +17 to +18 mm) and drops before throw 118
+  in 2/2 with it (`thales_demo_knn_d3_replanfix`: throws 111 / 115 at -0.1 to +5.8 mm). So the replanned tail
+  under the early instants is worse for some catches than the tail on the built defaults; not understood (the
+  early instant may lie at or before the splice knot of the tail). The curriculum rung with the fix was fine
+  (`thales_direct_replanfix_base` 2/2).
 - [x] **The sync demo under the curriculum kNN arm's settings dropped at throw 110, every attempt** (ROS sim
   `ball_ros_demo_{base,new}_p_s{0,1,2}` 12/12 each; direct sim too). Cause (2026-12-11): rim clip at the catches of
   throws 107 / 108, the hand's own short 4 (0.66 s) caught right before a high throw; `cup_approach.py` -12 to
