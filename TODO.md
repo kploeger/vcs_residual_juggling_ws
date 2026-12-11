@@ -3788,16 +3788,26 @@ Open ends found on the way (evidence in the README section named):
   ROS-sim planning time of 2026-12-11 before that (the sync-demo tables in `experiments/sync_siteswap/README.md`)
   was taken on E-cores. Open: `run_sim.sh` has no `RUN_CPUS` yet; and should `pick_solver_worker_cores` prefer
   P-cores by itself (sysfs `cpu_core/cpus`) instead of relying on the container's cpuset?
-- [ ] **The robot curriculum rung does not get past throw 68 in the ROS sim** (main kNN arm, robot stack as in
-  `curriculum_sequence/manifest.yaml`): 12 of 12 attempts of `ball_ros_curr_base_ecores_i_s0` and the first 10 of
-  `ball_ros_curr_base_p_s0` end with "Ball dropped before throw 68" (552 segment, beats 64-75), after a
-  "flight integrity: impact" warning 0.5 s earlier, ball on the floor near [0.45, 0.5]. Same throw every attempt, so
-  not something the learner removes. A timing test on this sequence in the ROS sim therefore covers throws 0-70
-  only (3, 423, 44, 504, 4, 534, start of 552), not the 5-ball ramp or 645. Not looked into: which of the robot
-  stack's hardware-fitted files makes 552 collide in sim (the direct-sim curriculum stack completes the chain).
-- [ ] **`logging_cfg.throw_details: on_warning` (new default) has not written a warning in a real run yet**: the
-  write-out is covered by `tests/test_throw_detail.py` only (direct sim dropped nothing in 3 attempts). Check the first
-  ROS run that has an open-loop throw or a drop.
+- [ ] **Decide which incoming-3 pre-touchdown check goes into the robot curriculum rung** (cause of the throw-68
+  drop in the ROS sim found 2026-12-11; jrl `experiments/sync_siteswap/README.md`, "Why the curriculum rung drops").
+  The 534's last 3, caught by the hand that throws the 552's first 5 (throw 65), passes the cup's top edge with
+  +2 to +6 mm in direct sim and -4.9 mm in the ROS sim, 0.11 s before contact (`cup_approach.py`; the 534's own 3s
+  +24 mm, every other catch >= 29 mm; last week's jrl main 89011973 drops the same way, `ball_ros_curr_main89_p_s0`).
+  The incoming-3 cone is checked at 80 ms only. Two overlays in `experiments/sync_siteswap/`, direct sim 140/140:
+  `pretouchdown_in3_110ms.yaml` (seam +17 mm; ROS sim on ball `ball_ros_curr_base_f110_s0` completes 140 throws)
+  and `pretouchdown_in3_80_110ms.yaml` (seam +27 to +33 mm, no catch under 27 mm). Peak hand acceleration per
+  pattern unchanged to 0.2 g. The rung's manifest and `in_force` block are NOT changed: that is Kai's call, since
+  the rung is what ran on the robot.
+- [ ] **The sync demo under the curriculum kNN arm's settings drops at throw 110 in the ROS sim, every attempt**
+  (`ball_ros_demo_{base,new}_p_s{0,1,2}`, 12/12 each "dropped before throw 110"; direct sim
+  `thales_demo_currknn_build_replan2` attempt 1 before throw 114). `cup_approach.py` on the direct-sim run: throws
+  107 (left) and 108 (right) pass the rim with +0.8 and +1.7 mm, the catches of the short 0.66 s flights at the
+  fade out of the sync section; next tightest 11 mm. Same failure mode as the curriculum seam, but these catches
+  carry value 4, so the incoming-3 override does not reach them. Under the walk stack the demo completes. Not
+  fixed: the timing comparison only needed throws 0-111.
+- [x] **`logging_cfg.throw_details: on_warning` has written its warnings in real ROS runs** (2026-12-11,
+  `ball_ros_curr_new_p_s0`: 24 write-outs, 12 nominal fallbacks at throw 2 + 12 drops). Found there: lines logged
+  outside a throw (the from-rest seeding) headed every write-out as "throw ?"; fixed in jrl 51ac0d69 / 88a800cf.
 - [ ] **ROS on Thales under load is not clean**: `ros_planned_stagger_s0` 2/12, 62 open-loop throws, clustered on the
   right arm in throws 42-50 (scheduled ~24 ms before start with a 9 ms plan, so ~16 ms goes before the solve). Ball
   never shows it. Rerun on an idle Thales before reading anything into it.
