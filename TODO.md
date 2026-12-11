@@ -3772,20 +3772,29 @@ Open ends found on the way (evidence in the README section named):
   (`catch_pipeline.py:113 TRACK_UPDATE_LEAD_S = 0.050`, `experiments/real_robot/siteswap_sequence/configs/
   planning_lead_050.yaml`): 1536 of 1848 throws of `ball_ros_planned_stagger_s0` have it within 0 to 2 ms of the
   window opening, and the learner's ask then takes 3.9 ms instead of 1.9. Kai's config, not changed.
-- [ ] **Pin the code behind the December robot curriculum runs** (Kai, 2026-12-11: changing the pipeline is fine "as
-  long as we can tag the commits that were used for the on robot curriculum siteswap experiments").
-  `docs/PROVENANCE.md` has no row after 2026-11-05 and no robot row after October. What ball's robot checkout was at,
-  from its reflog (read 2026-12-11 18:53 CET; `git reflog --date=iso-local` in
-  `ball:~/Projects/residual_ws/python_packages/<repo>`, all fast-forward pulls of main / master, local time CET):
-  - jrl `main`: 47d55502 from 12-03 11:36, then 20 more fast-forwards that day up to 3747b27e (21:49; the reflog has each one); 12-04: 8fc5d489 (13:29),
-    f7d074b2 (15:50), 8a435286 (19:02), af3a7dc1 (19:38), 3127dc62 (20:00), 3bc872fb (21:52); 12-05: 7e401160 (18:56);
-    12-06: 86026114 (15:30), c7e04293 (16:22), e8a79e91 (18:54), 679e981a (21:41), 89011973 (22:16, still HEAD).
-  - juggle_planning `master`: 68979ea since 12-06 16:27 (no earlier December entry in the reflog).
-  - trajectory_planning `master`: 9262102 from 12-04 13:29, d8dcb55 (ikin backtracking) from 12-06 16:27.
-  To do: match each run's start time (`/retain/curriculum_method/real_2026120*`, `data/real/real_robot/
-  curriculum_sequence`) to its jrl HEAD, add `provenance/robot-curriculum-sequence-<date>` branches and the
-  PROVENANCE.md rows. All commits are ancestors of main, so nothing is lost meanwhile. Blocked today: git.ias does not
-  answer (Kai: likely a rate block after a busy day, back tomorrow).
+- [ ] **Push the December robot-curriculum provenance pins** (made locally 2026-12-11, git.ias did not answer that
+  day). jrl commit b8dff87e on `sync-siteswap` adds the rows to `docs/PROVENANCE.md` and the evidence file
+  `docs/provenance/robot-curriculum-sequence-2026-12.txt` (every run of 2026-12-03..06 on ball with the jrl / jp / tp
+  commit it ran, from ball's reflogs and each run's meta.json `start_timestamp`). Eight branches
+  `provenance/robot-curriculum-sequence-2026-12-0{4,5,6}-<jrl sha>` exist in the local jrl, juggle_planning and
+  trajectory_planning repos on Thales and are NOT on the remote yet: `git branch --list 'provenance/robot-curriculum*'`
+  in each, then push them. The kept runs (6 arms x 3 seeds) ran jp 5095ad3 / tp 9262102 up to 2026-12-06 14:23 UTC
+  and jp 68979ea / tp d8dcb55 from 15:40; the 2026-12-03 runs (all set aside) ran tp 004da5d.
+- [ ] **`rwam_sync` on ball puts the solver workers on E-cores; the robot's container does not.** Ball's robot
+  container has cpuset 0-15 (`docker inspect rwam --format '{{.HostConfig.CpusetCpus}}'`), `rwam_sync` has none, so
+  `cpu_topology.pick_solver_worker_cores` gave cores 30 / 31 (`/sys/devices/cpu_atom/cpus` = 16-31). Same run,
+  curriculum main kNN arm through the ROS sim: `planning_wall_time` median 10.8 ms on 30 / 31
+  (`ball_ros_curr_base_ecores_i_s0`) against 7.0 ms on 12 / 14 (`ball_ros_curr_base_p_s0`, `RUN_CPUS=6-15`). Every
+  ROS-sim planning time of 2026-12-11 before that (the sync-demo tables in `experiments/sync_siteswap/README.md`)
+  was taken on E-cores. Open: `run_sim.sh` has no `RUN_CPUS` yet; and should `pick_solver_worker_cores` prefer
+  P-cores by itself (sysfs `cpu_core/cpus`) instead of relying on the container's cpuset?
+- [ ] **The robot curriculum rung does not get past throw 68 in the ROS sim** (main kNN arm, robot stack as in
+  `curriculum_sequence/manifest.yaml`): 12 of 12 attempts of `ball_ros_curr_base_ecores_i_s0` and the first 10 of
+  `ball_ros_curr_base_p_s0` end with "Ball dropped before throw 68" (552 segment, beats 64-75), after a
+  "flight integrity: impact" warning 0.5 s earlier, ball on the floor near [0.45, 0.5]. Same throw every attempt, so
+  not something the learner removes. A timing test on this sequence in the ROS sim therefore covers throws 0-70
+  only (3, 423, 44, 504, 4, 534, start of 552), not the 5-ball ramp or 645. Not looked into: which of the robot
+  stack's hardware-fitted files makes 552 collide in sim (the direct-sim curriculum stack completes the chain).
 - [ ] **`logging_cfg.throw_details: on_warning` (new default) has not written a warning in a real run yet**: the
   write-out is covered by `tests/test_throw_detail.py` only (direct sim dropped nothing in 3 attempts). Check the first
   ROS run that has an open-loop throw or a drop.
