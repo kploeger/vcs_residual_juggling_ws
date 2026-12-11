@@ -3825,8 +3825,23 @@ Open ends found on the way (evidence in the README section named):
   throws 107 / 108, the hand's own short 4 (0.66 s) caught right before a high throw; `cup_approach.py` -12 to
   +2 mm, 0.09 s before contact; timing is fine. Fixed by the early pre-touchdown check also for `incoming_throw: 4`
   (jrl `sync-siteswap` 1ef83101, `experiments/sync_siteswap/demo_pretouchdown_in4_{80,110}ms.yaml`): direct sim
-  2/2 x 156 throws each; ROS sim with the 110 ms file `ball_ros_demo_new_in4_s0` 12/12, 1932 throws, open-loop 0,
-  late 0, throws 107 / 108 +37 to +38 mm. README "The sync demo under the robot rung's settings".
+  2/2 x 156 throws each; ROS sim with the default timing: 110 ms file 23/24 attempts
+  (`ball_ros_demo_new_in4_s{0,1}`, throws 107 / 108 +37 to +38 mm), 80 ms file 24/24
+  (`ball_ros_demo_new_in480_s{0,1}`, +7.5 to +17 mm), open-loop 0, late 0 in 7675 throws. README "The sync demo
+  under the robot rung's settings".
+- [ ] **An outlier first plan passed as solved and dropped a ball** (`ball_ros_demo_new_in4_s1` attempt 2, right
+  throw 104, the only failed attempt of 48 with the default timing). `hand_path.py`: the commanded hand swings
+  x 0.49 -> 0.20 -> 0.48 m in the 120 ms before the catch (attempt 3: 3 cm); attempt record: `Solve_Succeeded`,
+  15 iterations, max multiplier 3.2e6; the solve started from a ball state 41 ms old (`state_age=0.0415`, 3 to 8 ms
+  otherwise) with the touchdown 15 ms early; its replan was rejected (`guard_fallback`, ddq 1259 > 1000), so the
+  first plan ran. The safety guard's limits (q 0.8, dq 20, ddq 1000, dddq 64000) let the first plan through. Open:
+  why the ball state was that old at planning time, and whether a path-length or deviation-from-warm-start check
+  on the first plan should catch this. One event; not reproduced.
+- [ ] **Last week's timing drops the sync demo in ROS once the rim clip is fixed** (`ball_ros_demo_base_in4_s0`:
+  6/12, 23 open-loop throws, second throw of a pair planned 20.2 ms after its window opens against 10.2 ms with
+  pairs, least slack 3.5 ms; drops before throws 110 to 124). One run; a small rsync ran during its attempt 1.
+  It is the first run where gate + pairs decide the outcome and not only the margins. A second seed would make
+  it a result.
 - [ ] **The demo's next-tightest catch under the rung's settings: throw 73** (left hand's last catch of the fade to
   sync, incoming 5): +2.6 and +6.4 mm in attempts 3 / 12 of `ball_ros_demo_new_in4_s0`, +9 to +11 mm in direct sim;
   then throws 115 (+7 mm) and 111 (+8 to +11 mm). Holds 12/12, no override reaches it. A flight-time- or
