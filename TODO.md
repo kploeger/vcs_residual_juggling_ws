@@ -3766,12 +3766,12 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   - done (Kai 2026-12-11: "We only want a fixed pattern close to sync ... No need to change phase gap between
     hands"): a chain may open with a lead (`SiteswapJuggler._second_arm_start_delay`), `whippy.py --fixed`, branch
     `whippy-fixed-lead`; direct sim 5/5 (walk stack) and 3/3 (rung), V17;
-  - heights (Kai 2026-12-11: "I'd like both balls to fly closer to the same height"): in one plane the gap between
-    the surfaces is the apex difference minus a ball, so 5 cm costs 11 to 13 cm of height difference (lead 0.85 as
-    run: 17.8 cm measured). `Section.depth` / `whippy.py --depth` puts the arcs in front of each other: lead 0.95,
-    arcs 11 cm apart in depth, `thales_whippy_fixed_l095_x055_knn_rung` 3/3, apexes 6.0 cm apart, closest balls
-    4.1 cm (V18). Open: lead 0.85 + early dwell 0.35 at one height (running), ROS, and whether each hand carrying
-    its ball 11 cm in depth suits the robot;
+  - heights (Kai 2026-12-11: "I'd like both balls to fly closer to the same height", then "Don't use different x.
+    Adjust timing ... Keep everything in one plane"; the depth-separated arcs of V18 are reverted). In one plane the
+    cheap corner is catches together + the early hand's release later (README "Similar heights, in one plane"):
+    lead 1.00 / early dwell 0.58, `thales_whippy_fixed_l100_d058_knn_rung` 3/3, apexes 9.3 cm apart (17.8 before),
+    closest balls 3.8 cm (V19); 0.57: 8.2 cm apart, 2.3 cm. Through ROS: `ball_ros_rung_whippy_fixed_l100_d058`
+    (started 2026-12-11 23:58). Not tried: a narrower inside point (0.115 m: ~1 cm more gap at the same heights);
   - done: the sync-catch variant in direct sim, lead 1.00 / early dwell 0.60, `thales_whippy_l100_d060` 5/5 x 90
     throws (V14);
   - the enumerate-seeding walk takes `t_catch` from `cfg.dwell_ratio` (`siteswap_juggler.py` ~2388 / 2441 / 2502 /
@@ -3779,6 +3779,15 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
     only, the run uses `grid.catch_offset` (code review 2026-12-11);
   - the half shower that frames it throws 7s to 2.14 m above the release: fine in sim, check against the lab's
     ceiling and the arm's limits before the robot.
+- [ ] **Sync demo: a faster beat lowers the high throws' torque, but the sync part does not run at it yet.** Kai
+  2026-12-11: "Have a look if increasing frequency helps with peak torques. We could fade up the throw frequency
+  while transitioning from async to sync." Measured (jrl README "A faster beat and the joint torques of the high
+  throws"): beat 0.22 -> 0.20 s takes the joint-1 peak at the release from 100 to 84 Nm (high crossing sync throw)
+  and 71 to 60 Nm (cascade 5). Open: (a) at 0.20 s the early hand clips its incoming low crossing throw
+  (`thales_sync_only_beat0.20` 0/3; demo `thales_demo_knn_beat0.20` 0/3 at throws 71/73), and 0.18 s does not build
+  (seeding envelope, beat 108); (b) the 6 / 6x of (6x,4)* and (6,4x)* at 0.20 s not reached; (c) the tempo fade is
+  not built (`phased_siteswap.Section` / `build_timeline` take one beat); (d) the first 6 after the bridge into
+  (6,4x)* peaks at 195 to 222 Nm in joint 1 at 0.22 s, twice the pattern's own (`thales_sync_only_beat0.22` throw 42).
 - [ ] **4-ball random walk on the siteswap graph, once with max height 5 and once with max height 6.** Kai: "This
   requires the pattern planner to run online on a receding horizon to avoid ball-ball collisions." What exists: the
   online walk + receding-horizon placement for asynchronous walks (`experiments/random_walk/online.sh`,
