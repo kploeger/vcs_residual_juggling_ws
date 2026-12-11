@@ -3734,12 +3734,22 @@ back) runs in direct MuJoCo (18/18 attempts, 3 seeds) and through the ROS sim on
 `jrl experiments/sync_siteswap/README.md`; runs in `/retain/sync_siteswap/runs/`.
 
 Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the current sequence works:
-- [ ] **(6x,6x) "whippy" pattern.** Kai: "nearly synchronous 6s crossing each other, but we can avoid collisions by
-  being slightly offset in time, and maybe also having slightly different dwell ratios per hand, so the throw heights
-  are not too differently high." What exists: the lead model gives the time offset (`SegmentSpec.lead` < 1,
-  `siteswap_segments.py`); per-hand dwell does NOT exist (`BeatGrid` has one `dwell_ratio`, only `_dwell_extra` per
-  beat for the hold), so that is the new piece. The pattern planner (`phased_placement.place_timeline`) can check the
-  crossing at a given clearance.
+- [ ] **(6x,6x) "whippy" pattern: runs in direct sim; ROS and the sync-catch variant open.** Kai: "nearly
+  synchronous 6s crossing each other, but we can avoid collisions by being slightly offset in time, and maybe also
+  having slightly different dwell ratios per hand, so the throw heights are not too differently high." Built
+  2026-12-11 on jrl branch `whippy` (not merged; worktree `/retain/sync_siteswap/jrl_whippy`):
+  `SegmentSpec.early_dwell_ratio` (the early hand's own dwell), `experiments/sync_siteswap/whippy.py` (scan, sequence,
+  planner, chain), README "The whippy, (6x,6x)". Evidence: direct sim on ball, lead 0.85 / equal dwell, kNN learner,
+  `ball_whippy_l085_c05b` 5/5 attempts x 90 throws (video V13). Scan: the balls clear (8 to 10 cm) when the 6
+  released first also flies longer; with the catches exactly together (lead 1.00) and the early hand holding 44 ms
+  longer (ratio 0.60) the apexes are 11 cm apart, against 17 cm at lead 0.85 with equal dwell. Open:
+  - through the ROS sim (6 balls: `ball_whippy_ros.sh` relaunches the sim with `mj_num_balls:=6`);
+  - the sync-catch variant in sim (`out/whippy_l1.0_d0.60_c0.05.chain.json`, `thales_whippy_l100_d060`);
+  - the enumerate-seeding walk takes `t_catch` from `cfg.dwell_ratio` (`siteswap_juggler.py` ~2388 / 2441 / 2502 /
+    3633), so seeds for the early hand's own dwell (and for a hold beat) sit at the wrong catch time; seed quality
+    only, the run uses `grid.catch_offset` (code review 2026-12-11);
+  - the half shower that frames it throws 7s to 2.14 m above the release: fine in sim, check against the lab's
+    ceiling and the arm's limits before the robot.
 - [ ] **4-ball random walk on the siteswap graph, once with max height 5 and once with max height 6.** Kai: "This
   requires the pattern planner to run online on a receding horizon to avoid ball-ball collisions." What exists: the
   online walk + receding-horizon placement for asynchronous walks (`experiments/random_walk/online.sh`,
@@ -3810,13 +3820,18 @@ Open ends found on the way (evidence in the README section named):
   replanned throw that has a context override, on the robot too. Not yet run with the fix: the ROS sim, and the
   two incoming-3 overlays (the direct-sim runs were stopped when Kai moved the focus to the sync sequence).
   Parked on Kai's word (2026-12-11 21:08: "don't focus on that 3 right now").
-- [ ] **The sync demo under the curriculum kNN arm's settings drops at throw 110 in the ROS sim, every attempt**
-  (`ball_ros_demo_{base,new}_p_s{0,1,2}`, 12/12 each "dropped before throw 110"; direct sim
-  `thales_demo_currknn_build_replan2` attempt 1 before throw 114). `cup_approach.py` on the direct-sim run: throws
-  107 (left) and 108 (right) pass the rim with +0.8 and +1.7 mm, the catches of the short 0.66 s flights at the
-  fade out of the sync section; next tightest 11 mm. Same failure mode as the curriculum seam, but these catches
-  carry value 4, so the incoming-3 override does not reach them. Under the walk stack the demo completes. Not
-  fixed: the timing comparison only needed throws 0-111.
+- [x] **The sync demo under the curriculum kNN arm's settings dropped at throw 110, every attempt** (ROS sim
+  `ball_ros_demo_{base,new}_p_s{0,1,2}` 12/12 each; direct sim too). Cause (2026-12-11): rim clip at the catches of
+  throws 107 / 108, the hand's own short 4 (0.66 s) caught right before a high throw; `cup_approach.py` -12 to
+  +2 mm, 0.09 s before contact; timing is fine. Fixed by the early pre-touchdown check also for `incoming_throw: 4`
+  (jrl `sync-siteswap` 1ef83101, `experiments/sync_siteswap/demo_pretouchdown_in4_{80,110}ms.yaml`): direct sim
+  2/2 x 156 throws each; ROS sim with the 110 ms file `ball_ros_demo_new_in4_s0` 12/12, 1932 throws, open-loop 0,
+  late 0, throws 107 / 108 +37 to +38 mm. README "The sync demo under the robot rung's settings".
+- [ ] **The demo's next-tightest catch under the rung's settings: throw 73** (left hand's last catch of the fade to
+  sync, incoming 5): +2.6 and +6.4 mm in attempts 3 / 12 of `ball_ros_demo_new_in4_s0`, +9 to +11 mm in direct sim;
+  then throws 115 (+7 mm) and 111 (+8 to +11 mm). Holds 12/12, no override reaches it. A flight-time- or
+  geometry-based choice of the early check (instead of one list entry per siteswap value) would cover this, the
+  seam's 3 and the demo's 4s at once; Kai's call, not built.
 - [x] **`logging_cfg.throw_details: on_warning` has written its warnings in real ROS runs** (2026-12-11,
   `ball_ros_curr_new_p_s0`: 24 write-outs, 12 nominal fallbacks at throw 2 + 12 drops). Found there: lines logged
   outside a throw (the from-rest seeding) headed every write-out as "throw ?"; fixed in jrl 51ac0d69 / 88a800cf.
