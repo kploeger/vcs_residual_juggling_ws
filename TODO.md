@@ -3725,3 +3725,44 @@ holds gravity at a = 0); it WOULD conflict on stacks that keep min_tool_normal_a
      thesis_plots main 40c4a63 (branch table-pattern-scaling-boxed), overleaf 08c1b83 (table file only; another
      session's figure-width edits were uncommitted in the same checkout, left alone). Both builds 0 errors.
 - [x] Longer runs / table rows once Kai picks the form (no-balls commanded accelerations vs with-balls feasibility).
+
+## Synchronous / phased siteswaps: next patterns and open ends (2026-12-11, TLL_siteswaps, jrl sync-siteswap 2e581991)
+
+State: the 5-ball demo (cascade, reverse cascade, half shower, fade to sync, (6x,4x), (6x,4)*, (6,4x)*, hard switch
+back) runs in direct MuJoCo (18/18 attempts, 3 seeds) and through the ROS sim on ball (35/36, 3 seeds) with
+`timing.planning_stagger` 0.020 and `planning_lead` 0.050. Numbers, run dirs and videos V7-V9:
+`jrl experiments/sync_siteswap/README.md`; runs in `/retain/sync_siteswap/runs/`.
+
+Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the current sequence works:
+- [ ] **(6x,6x) "whippy" pattern.** Kai: "nearly synchronous 6s crossing each other, but we can avoid collisions by
+  being slightly offset in time, and maybe also having slightly different dwell ratios per hand, so the throw heights
+  are not too differently high." What exists: the lead model gives the time offset (`SegmentSpec.lead` < 1,
+  `siteswap_segments.py`); per-hand dwell does NOT exist (`BeatGrid` has one `dwell_ratio`, only `_dwell_extra` per
+  beat for the hold), so that is the new piece. The pattern planner (`phased_placement.place_timeline`) can check the
+  crossing at a given clearance.
+- [ ] **4-ball random walk on the siteswap graph, once with max height 5 and once with max height 6.** Kai: "This
+  requires the pattern planner to run online on a receding horizon to avoid ball-ball collisions." What exists: the
+  online walk + receding-horizon placement for asynchronous walks (`experiments/random_walk/online.sh`,
+  `horizon_placement.place`). If the walk is to include sync/phased states: `resolve_siteswap_pattern` refuses leads
+  together with `online_walk` (`siteswap.py`, guard added 2026-12-11), and `TimedGeometry` refuses `beat0 != 0`.
+
+Open ends found on the way (evidence in the README section named):
+- [ ] **Splice replan does not build for the demo** ("Through ROS"): `ball_ros_planned_stagger_replan_s0` dies in the
+  constructor, `right/catch_and_throw@0.660_replan@7: vacant_hand_velocity_cost has no knots left` (the hold
+  trajectory of the hard switch). The robot stack has the replan on. Decide: no replan NLP for such a trajectory, or
+  replan off for the demo.
+- [ ] **Serial planning on sync beats**: fixed by staggering the windows; solving both arms at once in their worker
+  processes would keep both at the full lead (attempt loop restructure, not built). Not traced against the earlier
+  window: the open-loop fallback's slack test, `replan_at_fraction` timing in `catch_pipeline.py`.
+- [ ] **ROS on Thales under load is not clean**: `ros_planned_stagger_s0` 2/12, 62 open-loop throws, clustered on the
+  right arm in throws 42-50 (scheduled ~24 ms before start with a 9 ms plan, so ~16 ms goes before the solve). Ball
+  never shows it. Rerun on an idle Thales before reading anything into it.
+- [ ] **The curriculum paper's cfg stack drops the demo in direct sim** ("Which stack"): only with the three
+  `postakeoff_sep*` overlays AND `carry_square_cone_24` together (bisect_* runs); mechanism not worked out (hand 4 cm
+  higher between release and the catch 0.22 s later, clips a low sync throw). Matters for the robot, whose stack has
+  both.
+- [ ] Uniform-beat assumptions left in paths the demo does not use: refill slot picker
+  (`siteswap_juggler._pick_refill_slots`), flying start (`siteswap_juggler.py:520`, `:586`), replan splice
+  (`catch_pipeline.py:417`, `:485`), `dwell_band` shift; the learner bank key has no lead.
+- [ ] "One ball radius" clearance: I planned at 7.0 cm (about a diameter, the band's limit); Kai has not confirmed
+  that reading.
