@@ -3777,7 +3777,7 @@ Open ends found on the way (evidence in the README section named):
   `docs/PROVENANCE.md` has no row after 2026-11-05 and no robot row after October. What ball's robot checkout was at,
   from its reflog (read 2026-12-11 18:53 CET; `git reflog --date=iso-local` in
   `ball:~/Projects/residual_ws/python_packages/<repo>`, all fast-forward pulls of main / master, local time CET):
-  - jrl `main`: 47d55502 from 12-03 11:36, then 26 pulls that day up to 3747b27e (21:49); 12-04: 8fc5d489 (13:29),
+  - jrl `main`: 47d55502 from 12-03 11:36, then 20 more fast-forwards that day up to 3747b27e (21:49; the reflog has each one); 12-04: 8fc5d489 (13:29),
     f7d074b2 (15:50), 8a435286 (19:02), af3a7dc1 (19:38), 3127dc62 (20:00), 3bc872fb (21:52); 12-05: 7e401160 (18:56);
     12-06: 86026114 (15:30), c7e04293 (16:22), e8a79e91 (18:54), 679e981a (21:41), 89011973 (22:16, still HEAD).
   - juggle_planning `master`: 68979ea since 12-06 16:27 (no earlier December entry in the reflog).
