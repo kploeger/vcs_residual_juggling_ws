@@ -3751,9 +3751,30 @@ Open ends found on the way (evidence in the README section named):
   constructor, `right/catch_and_throw@0.660_replan@7: vacant_hand_velocity_cost has no knots left` (the hold
   trajectory of the hard switch). The robot stack has the replan on. Decide: no replan NLP for such a trajectory, or
   replan off for the demo.
-- [ ] **Serial planning on sync beats**: fixed by staggering the windows; solving both arms at once in their worker
-  processes would keep both at the full lead (attempt loop restructure, not built). Not traced against the earlier
-  window: the open-loop fallback's slack test, `replan_at_fraction` timing in `catch_pipeline.py`.
+- [x] **Serial planning on sync beats**: built (2026-12-11, `timing.parallel_planning_gap`, `jugglers/planning_lanes.py`;
+  README "Planning a sync pair at once"). Lead 0.050 with pairs, ball: 47 of 48 attempts over three seeds, no open-loop
+  throw. Still one throw at a time: the stop phase and the fountain jugglers.
+- [ ] **Planning time, what is left to cut** (ball, `ball_ros_planned_parallel_yield_e_s0`, lead 0.050, pairs, gate on;
+  medians): a throw planned alone has its trajectory 11.3 ms after its window opens = 2.5 ms of Python in the juggler
+  (checks 1.37, ask 0.49, prepare 0.61) + 9.1 ms solve stage, of which the worker is 8.18 (IPOPT 5.28, IK 1.00, guard
+  0.11, post 0.42, 1.37 not in any stage) and the pipe 0.35. Not done:
+  - jp `warm_start_cache`: a `put` after every solve drops the stacked feature matrix and the next `nearest` rebuilds
+    it from a Python list (`warm_start_cache.py:324 _distances`); `put` itself runs before the worker replies. Profile
+    of one direct-sim attempt (cProfile, so inflated): nearest 0.88 ms, put 0.40 ms per solve. jp is a shared checkout
+    on master: needs a branch.
+  - IK is numpy Newton steps (`kinematics.py ikin` + `dikin`), 1.00 ms per plan.
+  - Both are below half a tracker sample (ball_states at 400 Hz) of lead, so they matter less than they look.
+- [ ] **`timing.background_yield` is off by default** (Kai's call). With it (0.008) at lead 0.050 the second arm of a
+  pair is planned 13.95 ms after its window opens instead of 17.15, a throw alone 11.27 instead of 13.47; 12 of 12.
+  Open with it: a publish waiting at the gate also delays the state-changing tracker callbacks queued behind it on the
+  same thread, by at most the 8 ms budget, and nothing measures that lateness.
+- [ ] **The robot stack's lead 0.050 puts the tracker's release publish on the window opening**
+  (`catch_pipeline.py:113 TRACK_UPDATE_LEAD_S = 0.050`, `experiments/real_robot/siteswap_sequence/configs/
+  planning_lead_050.yaml`): 1536 of 1848 throws of `ball_ros_planned_stagger_s0` have it within 0 to 2 ms of the
+  window opening, and the learner's ask then takes 3.9 ms instead of 1.9. Kai's config, not changed.
+- [ ] **`logging_cfg.throw_details: on_warning` (new default) has not written a warning in a real run yet**: the
+  write-out is covered by `tests/test_throw_detail.py` only (direct sim dropped nothing in 3 attempts). Check the first
+  ROS run that has an open-loop throw or a drop.
 - [ ] **ROS on Thales under load is not clean**: `ros_planned_stagger_s0` 2/12, 62 open-loop throws, clustered on the
   right arm in throws 42-50 (scheduled ~24 ms before start with a 9 ms plan, so ~16 ms goes before the solve). Ball
   never shows it. Rerun on an idle Thales before reading anything into it.
