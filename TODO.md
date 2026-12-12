@@ -3803,8 +3803,7 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   10/10, 10/10 with one mid-air contact and only 4-21 mm left. Throw errors (0.02 m/s median, 0.03-0.04 p90) use up
   2-3 cm of the planned spacing. Runs `/retain/random_walk/online_sync4b_h5_real_knn[_c060|_c075]_a10_s{0..3}`.
   Cost of the larger clearance (seed 1, `walk_effort.py`): hand path 1.13 / 1.17 / 1.19 m per second at 3.75 / 6 /
-  7.5 cm, joint-1 torque p99 63-65 Nm in all three. Open: 6 or 7.5 cm; one unexplained 156 Nm spike (6 cm, seed 1,
-  attempt 5, right arm).
+  7.5 cm, joint-1 torque p99 63-65 Nm in all three. Open: 6 or 7.5 cm.
 - [ ] **4-ball walk at max height 6 on the curriculum plant: the hand meets a 6 too slowly after a thrown 3.**
   6-7 of 10 at clearance 7.5 cm whatever was tried (acceleration floor in the carry a_min 3 / 5: 6/10, 4/10; vacant
   cost before a caught 6 at 1e5 / 0: 6/10, 8/10; the same keyed on "threw a 3, catches a 6" at 3e5 / 1e5 / 0: 7/10
@@ -3817,6 +3816,13 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   constraint once, 5095ad3): a floor on the hand's downward speed at the touchdown of a high ball (after a 3 the
   hand then rises first, against vacant_dive.yaml's point 2), a lower catch point for a 6 after a 3, or max height
   5 on real plants. One seed.
+- [ ] **Walks plan a wild arm trajectory now and then, unguarded: 2 of 40,769.** Joint 3 commanded to 13.0 / 13.6
+  rad/s and 690 rad/s2 (p99.9 over all trajectories: 9.7 rad/s, 416 rad/s2), 144-156 Nm on joints 2-3:
+  `online_sync4b_h5_real_knn_c060_a10_s1` attempt 5 throw 124, `online_sync4b_h6_real_knn_c075_soft1e5_a10_s0`
+  attempt 9 throw 56 (both right arm, incoming 3, attempts that completed). Found with
+  `/retain/sync_siteswap/walk_wild_plans.py` over the 20 curriculum-plant walk runs of 2026-12-12. Not looked into:
+  why the solver lands there (IPOPT status, seed). A per-joint speed / acceleration bound is the natural first piece
+  of the absolute check in the next item.
 - [ ] **An online walk cannot run through ROS (sim or robot): needs Kai.** `online.sh ROS=1` is built and stops in
   the constructor on ball's ROS sim, by design: the walk needs `safety_guard_scope: repetitive`
   (`siteswap_juggler.py::_online_siteswap`), and `base_juggler.py` refuses that on ROS "until an absolute check
