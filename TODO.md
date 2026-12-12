@@ -3788,11 +3788,31 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   (seeding envelope, beat 108); (b) the 6 / 6x of (6x,4)* and (6,4x)* at 0.20 s not reached; (c) the tempo fade is
   not built (`phased_siteswap.Section` / `build_timeline` take one beat); (d) the first 6 after the bridge into
   (6,4x)* peaks at 195 to 222 Nm in joint 1 at 0.22 s, twice the pattern's own (`thales_sync_only_beat0.22` throw 42).
-- [ ] **4-ball random walk on the siteswap graph, once with max height 5 and once with max height 6.** Kai: "This
-  requires the pattern planner to run online on a receding horizon to avoid ball-ball collisions." What exists: the
-  online walk + receding-horizon placement for asynchronous walks (`experiments/random_walk/online.sh`,
-  `horizon_placement.place`). If the walk is to include sync/phased states: `resolve_siteswap_pattern` refuses leads
-  together with `online_walk` (`siteswap.py`, guard added 2026-12-11), and `TimedGeometry` refuses `beat0 != 0`.
+- [x] **4-ball random walk on the siteswap graph, once with max height 5 and once with max height 6.** Kai: "This
+  requires the pattern planner to run online on a receding horizon to avoid ball-ball collisions." DONE on the ideal
+  plant, 2026-12-12 (jrl `sync-siteswap` 613581f8, `experiments/random_walk/README.md` "2026-12-12 night"): cfgs
+  `online_4b_h{5,6}.yaml` on the planning-paper campaign7 settings, seeds 0-3, 200 random throws each: 4 of 4
+  complete at both heights, no ball-ball contact, closest two balls 35.7-36.5 mm (height 5) and 33.1-33.9 mm
+  (height 6), placer never short (`/retain/random_walk/online_sync4b_h{5,6}_s{0..3}/summary.json`). Videos V21, V22.
+  Still open below: the curriculum plant + learner, ROS, and walks with sync/phased states
+  (`resolve_siteswap_pattern` refuses leads together with `online_walk`, `TimedGeometry` refuses `beat0 != 0`).
+- [ ] **4-ball walk on the curriculum plant with the kNN learner: the planner's clearance has to cover the throw
+  errors.** `online.sh PLANT=real LEARNER=knn ATTEMPTS=10`, seed 0, max height 5: clearance 3.75 cm -> 9/10 with
+  one mid-air contact and 8.7-19.9 mm left in the complete attempts; 6 cm -> 9/10 (the drop is a release 0.49 m/s
+  off in the opening); 7.5 cm -> 10/10, 45-61 mm left (V23). Runs `online_sync4b_h5_real_knn[_c060|_c075]_a10_s0`.
+  One seed. Open: which clearance to carry forward (6 or 7.5 cm; the hands move more with a larger one), more seeds.
+- [ ] **4-ball walk at max height 6 on the curriculum plant: throws after catching a 6 go wrong.** 2/10, 2/10, 6/10
+  at clearance 3.75 / 6 / 7.5 cm. 4.3 % of the throws made right after catching a 6 leave more than 0.10 m/s off
+  (max 0.90), 0 % after any other catch, 0 % on the ideal plant; the caught 6 is up to 84 mm off its seat 83 ms
+  before the release (rung's caught 6s: 34-40 mm, 136-145 ms before). An acceleration floor in the carry does not
+  fix it (a_min 3: 6/10, a_min 5: 4/10, `..._amin{3,5}_a10_s0`). The walk's hand meets a 6 at 0.90 m/s downward,
+  the rung's at 1.38 m/s. Not tried: a softer catch of a 6 (vacant_dive.yaml prices vertical hand speed in the
+  vacant phase at 3e5, the rung at 1e5), a longer dwell.
+- [ ] **An online walk cannot run through ROS (sim or robot): needs Kai.** `online.sh ROS=1` is built and stops in
+  the constructor on ball's ROS sim, by design: the walk needs `safety_guard_scope: repetitive`
+  (`siteswap_juggler.py::_online_siteswap`), and `base_juggler.py` refuses that on ROS "until an absolute check
+  replaces it" (review 2026-10-28). Not touched. Options: build the absolute check (per-trajectory limits instead
+  of a per-key reference), or allow the reduced scope against a SIMULATED ROS plant only.
 
 Open ends found on the way (evidence in the README section named):
 - [ ] **Splice replan does not build for the demo** ("Through ROS"): `ball_ros_planned_stagger_replan_s0` dies in the
