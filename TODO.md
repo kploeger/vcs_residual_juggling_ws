@@ -3796,19 +3796,25 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   (height 6), placer never short (`/retain/random_walk/online_sync4b_h{5,6}_s{0..3}/summary.json`). Videos V21, V22.
   Still open below: the curriculum plant + learner, ROS, and walks with sync/phased states
   (`resolve_siteswap_pattern` refuses leads together with `online_walk`, `TimedGeometry` refuses `beat0 != 0`).
-- [ ] **4-ball walk on the curriculum plant with the kNN learner: the planner's clearance has to cover the throw
-  errors.** `online.sh PLANT=real LEARNER=knn ATTEMPTS=10`, seed 0, max height 5: clearance 3.75 cm -> 9/10 with
-  one mid-air contact and 8.7-19.9 mm left in the complete attempts; 6 cm -> 9/10 (the drop is a release 0.49 m/s
-  off in the opening); 7.5 cm -> 10/10, 45-61 mm left (V23). Runs `online_sync4b_h5_real_knn[_c060|_c075]_a10_s0`.
-  At 7.5 cm seeds 1 and 2 are 10/10 too (35-59 mm left). Open: which clearance to carry forward (6 or 7.5 cm; the
-  hands move more with a larger one); seeds 1-2 at 3.75 and 6 cm were started 2026-12-12 night.
-- [ ] **4-ball walk at max height 6 on the curriculum plant: throws after catching a 6 go wrong.** 2/10, 2/10, 6/10
-  at clearance 3.75 / 6 / 7.5 cm. 4.3 % of the throws made right after catching a 6 leave more than 0.10 m/s off
-  (max 0.90), 0 % after any other catch, 0 % on the ideal plant; the caught 6 is up to 84 mm off its seat 83 ms
-  before the release (rung's caught 6s: 34-40 mm, 136-145 ms before). An acceleration floor in the carry does not
-  fix it (a_min 3: 6/10, a_min 5: 4/10, `..._amin{3,5}_a10_s0`). The walk's hand meets a 6 at 0.90 m/s downward,
-  the rung's at 1.38 m/s. A softer catch does not fix it either (`catch6_soft_{1e5,free}.yaml`: hand at 1.04 /
-  1.27 m/s, spoiled releases after a 6 still 6.2 / 4.7 %, 6/10 and 8/10). Not tried: a longer dwell after a 6.
+- [ ] **4-ball walk on the curriculum plant with the kNN learner: which planner clearance to carry forward (Kai).**
+  `online.sh PLANT=real LEARNER=knn ATTEMPTS=10`, max height 5 (jrl `sync-siteswap` f627b31c, README "2026-12-12
+  night"): 7.5 cm -> 10/10 on seeds 0-3, closest two balls 35-61 mm; 6 cm -> 9/10, 10/10, 10/10 (seeds 0-2; the one
+  drop is a release 0.49 m/s off in the opening), 20-44 mm left; 3.75 cm (the paper's one ball radius) -> 9/10,
+  10/10, 10/10 with one mid-air contact and only 4-21 mm left. Throw errors (0.02 m/s median, 0.03-0.04 p90) use up
+  2-3 cm of the planned spacing. Runs `/retain/random_walk/online_sync4b_h5_real_knn[_c060|_c075]_a10_s{0..3}`.
+  Open: 6 or 7.5 cm (the hands move more with a larger one; not measured how much).
+- [ ] **4-ball walk at max height 6 on the curriculum plant: the hand meets a 6 too slowly after a thrown 3.**
+  6-7 of 10 at clearance 7.5 cm whatever was tried (acceleration floor in the carry a_min 3 / 5: 6/10, 4/10; vacant
+  cost before a caught 6 at 1e5 / 0: 6/10, 8/10; the same keyed on "threw a 3, catches a 6" at 3e5 / 1e5 / 0: 7/10
+  each). Mechanism: 15 of the baseline's 17 releases over 0.10 m/s after a caught 6 are by a hand that had just
+  thrown a 3. There the hand comes down at 0.25 m/s at the catch (0.72 / 0.94 / 1.08 after a 4 / 5 / 6); nothing
+  prescribes that speed, it follows the previous throw. Pooled over 2286 catches of a 6: 0.3-1.2 % spoiled with the
+  hand faster than 0.8 m/s, 20-27 % below 0.4 m/s; the ball is up to 84 mm off its seat 83 ms before the release.
+  0 % on the ideal plant. Tools `/retain/sync_siteswap/{walk_errors_i6_by_prev,catch_state_by_prev,catch_vz_bins}.py`,
+  runs `online_sync4b_h6_real_knn_c075[_amin*|_soft*|_after3*]_a10_s0`. NEEDS KAI (planner design; jp reverted a new
+  constraint once, 5095ad3): a floor on the hand's downward speed at the touchdown of a high ball (after a 3 the
+  hand then rises first, against vacant_dive.yaml's point 2), a lower catch point for a 6 after a 3, or max height
+  5 on real plants. One seed.
 - [ ] **An online walk cannot run through ROS (sim or robot): needs Kai.** `online.sh ROS=1` is built and stops in
   the constructor on ball's ROS sim, by design: the walk needs `safety_guard_scope: repetitive`
   (`siteswap_juggler.py::_online_siteswap`), and `base_juggler.py` refuses that on ROS "until an absolute check
