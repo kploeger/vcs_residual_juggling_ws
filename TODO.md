@@ -3820,9 +3820,10 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   rad/s and 690 rad/s2 (p99.9 over all trajectories: 9.7 rad/s, 416 rad/s2), 144-156 Nm on joints 2-3:
   `online_sync4b_h5_real_knn_c060_a10_s1` attempt 5 throw 124, `online_sync4b_h6_real_knn_c075_soft1e5_a10_s0`
   attempt 9 throw 56 (both right arm, incoming 3, attempts that completed). Found with
-  `/retain/sync_siteswap/walk_wild_plans.py` over the 20 curriculum-plant walk runs of 2026-12-12. Not looked into:
-  why the solver lands there (IPOPT status, seed). A per-joint speed / acceleration bound is the natural first piece
-  of the absolute check in the next item.
+  `/retain/sync_siteswap/walk_wild_plans.py` over the 20 curriculum-plant walk runs of 2026-12-12. Signature: the
+  planned catch time sits at the early edge of its window (0.2000 / 0.2005 s of 0.200-0.225; 1 of 2150 catches in
+  the first run) and the solve takes 20 / 31 ms instead of 7-8. A per-joint speed / acceleration bound is the
+  natural first piece of the absolute check in the next item.
 - [ ] **An online walk cannot run through ROS (sim or robot): needs Kai.** `online.sh ROS=1` is built and stops in
   the constructor on ball's ROS sim, by design: the walk needs `safety_guard_scope: repetitive`
   (`siteswap_juggler.py::_online_siteswap`), and `base_juggler.py` refuses that on ROS "until an absolute check
