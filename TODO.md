@@ -3800,14 +3800,15 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   errors.** `online.sh PLANT=real LEARNER=knn ATTEMPTS=10`, seed 0, max height 5: clearance 3.75 cm -> 9/10 with
   one mid-air contact and 8.7-19.9 mm left in the complete attempts; 6 cm -> 9/10 (the drop is a release 0.49 m/s
   off in the opening); 7.5 cm -> 10/10, 45-61 mm left (V23). Runs `online_sync4b_h5_real_knn[_c060|_c075]_a10_s0`.
-  One seed. Open: which clearance to carry forward (6 or 7.5 cm; the hands move more with a larger one), more seeds.
+  At 7.5 cm seeds 1 and 2 are 10/10 too (35-59 mm left). Open: which clearance to carry forward (6 or 7.5 cm; the
+  hands move more with a larger one); seeds 1-2 at 3.75 and 6 cm were started 2026-12-12 night.
 - [ ] **4-ball walk at max height 6 on the curriculum plant: throws after catching a 6 go wrong.** 2/10, 2/10, 6/10
   at clearance 3.75 / 6 / 7.5 cm. 4.3 % of the throws made right after catching a 6 leave more than 0.10 m/s off
   (max 0.90), 0 % after any other catch, 0 % on the ideal plant; the caught 6 is up to 84 mm off its seat 83 ms
   before the release (rung's caught 6s: 34-40 mm, 136-145 ms before). An acceleration floor in the carry does not
   fix it (a_min 3: 6/10, a_min 5: 4/10, `..._amin{3,5}_a10_s0`). The walk's hand meets a 6 at 0.90 m/s downward,
-  the rung's at 1.38 m/s. Not tried: a softer catch of a 6 (vacant_dive.yaml prices vertical hand speed in the
-  vacant phase at 3e5, the rung at 1e5), a longer dwell.
+  the rung's at 1.38 m/s. A softer catch does not fix it either (`catch6_soft_{1e5,free}.yaml`: hand at 1.04 /
+  1.27 m/s, spoiled releases after a 6 still 6.2 / 4.7 %, 6/10 and 8/10). Not tried: a longer dwell after a 6.
 - [ ] **An online walk cannot run through ROS (sim or robot): needs Kai.** `online.sh ROS=1` is built and stops in
   the constructor on ball's ROS sim, by design: the walk needs `safety_guard_scope: repetitive`
   (`siteswap_juggler.py::_online_siteswap`), and `base_juggler.py` refuses that on ROS "until an absolute check
