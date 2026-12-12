@@ -3802,7 +3802,9 @@ Kai, 2026-12-11 16:12, "keep these two requests as future todos", for once the c
   drop is a release 0.49 m/s off in the opening), 20-44 mm left; 3.75 cm (the paper's one ball radius) -> 9/10,
   10/10, 10/10 with one mid-air contact and only 4-21 mm left. Throw errors (0.02 m/s median, 0.03-0.04 p90) use up
   2-3 cm of the planned spacing. Runs `/retain/random_walk/online_sync4b_h5_real_knn[_c060|_c075]_a10_s{0..3}`.
-  Open: 6 or 7.5 cm (the hands move more with a larger one; not measured how much).
+  Cost of the larger clearance (seed 1, `walk_effort.py`): hand path 1.13 / 1.17 / 1.19 m per second at 3.75 / 6 /
+  7.5 cm, joint-1 torque p99 63-65 Nm in all three. Open: 6 or 7.5 cm; one unexplained 156 Nm spike (6 cm, seed 1,
+  attempt 5, right arm).
 - [ ] **4-ball walk at max height 6 on the curriculum plant: the hand meets a 6 too slowly after a thrown 3.**
   6-7 of 10 at clearance 7.5 cm whatever was tried (acceleration floor in the carry a_min 3 / 5: 6/10, 4/10; vacant
   cost before a caught 6 at 1e5 / 0: 6/10, 8/10; the same keyed on "threw a 3, catches a 6" at 3e5 / 1e5 / 0: 7/10
