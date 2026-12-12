@@ -3942,3 +3942,37 @@ Open ends found on the way (evidence in the README section named):
   (`catch_pipeline.py:417`, `:485`), `dwell_band` shift; the learner bank key has no lead.
 - [ ] "One ball radius" clearance: I planned at 7.0 cm (about a diameter, the band's limit); Kai has not confirmed
   that reading.
+
+## 7-ball cascade tempo and the whippy -> 7-cascade transition: open ends (2026-12-12, TLL_siteswaps, jrl sync-siteswap e435e9b3)
+
+State: direct sim only. The 7-ball cascade runs at hand periods 0.30-0.48 s (10 of 10 x 200 throws), ranked by peak
+J1 / J4 torque against 3 Nm per motor (117.8 / 50.5 Nm) and time-averaged squared jerk in
+`jrl experiments/tempo_ladder/cascade7/README.md`; Kai picked 0.40-0.42 s to try on the robot. The whippy (6 balls)
+goes into it in one step of the lead with the 7th ball dropped in 5 + 7 k slots after the left hand's first 7
+(5 of 5 attempts at 0.40, 0.42, 0.44 s; k = 0, 1, 2 at 0.42 s): `jrl experiments/sync_siteswap/README.md`, section
+"From the whippy into the 7-ball cascade". Runs in `/retain/sync_siteswap/runs/` (`c7_*`, `w2c_*`), videos V25-V28.
+
+- [ ] **At Kai's 0.40-0.42 s the sim commands more than the motor limits**: J1 132 / 146 Nm (112 / 124 %), J4 48 /
+  53 Nm (95 / 104 %), per-throw medians of `c7_robot_040_flye_a10` / `c7_robot_042`; in the transition runs' stack
+  (with domain randomization) the left arm reaches 135 / 149 Nm (`w2c_step_d0_b020`, `w2c_step_d0_b021`). Both inside
+  the limits only at 0.32-0.36 s (0.30-0.38 s with the throw released 17 cm inside the catch, `configs/geo_y17.yaml`:
+  J1 -4 %, squared jerk -15 to -24 %, 10 of 10 at 0.34 / 0.36 s, closest balls 40-55 mm). Whether the robot's
+  saturation at these peaks (25 ms around the release) costs the throw is what the robot run answers; a sim plant
+  with the motor limits enforced would answer it first.
+- [ ] **Nothing of this ran through ROS.** The 7-ball cascade and the transition have new trajectory durations
+  (0.40 / 0.42 s cycles, the 0.63 s waiting cycle of the left hand at the step, the empty cycle of a gap); the ROS
+  planner's deadlines and seeds for them are untested.
+- [ ] **Lab ceiling vs apex**: 2.30 m (0.40 s) and 2.50 m (0.42 s) above the floor, plus the launchers at 3.3 m.
+  Not checked against the room.
+- [ ] **The elbow lower bound 0.8 -> 0.6 rad** (needs `safety.max_abs_q` 0.8 -> 1.2) takes J4 from 58 to 49 Nm at
+  0.44 s and from 72 to 57 Nm at 0.48 s, nothing below 0.42 s. Kai's call (a safety envelope); of little use while
+  J1 is the binding joint from 0.38 s.
+- [ ] **A chain with leads cannot change tempo** (`tests/test_phased_chain.py::
+  test_leads_need_an_early_hand_and_exclude_a_tempo_ladder`), so the whippy runs at the cascade's hand period. At
+  0.40 s it needs the left hand's dwell ratio at 0.60 to plan at 5 cm and its J4 then peaks at 53 Nm (104 %) in the
+  whippy itself (`w2c_step_d0_b020`). Whippy at 0.44 s (the tempo that ran through ROS) into a 0.40 s cascade needs
+  leads and per-segment tempo together in `build_beat_grid`.
+- [ ] **`whippy_sections(early_hand="right")` builds the wrong pattern**: `enter_pattern` returns a one-throw entry
+  for (5, 7) from the ground state and `whippy.py:55` drops it (`_, rotated = ...`), so the sections start with the
+  7 on the early hand's slot. Only the left-early whippy has ever been run. Needed for the mirrored transition (left
+  hand rising to the cascade's height first, first ball into the left hand).
