@@ -3985,3 +3985,11 @@ goes into it in one step of the lead with the 7th ball dropped in 5 + 7 k slots 
   for (5, 7) from the ground state and `whippy.py:55` drops it (`_, rotated = ...`), so the sections start with the
   7 on the early hand's slot. Only the left-early whippy has ever been run. Needed for the mirrored transition (left
   hand rising to the cascade's height first, first ball into the left hand).
+
+### pybind11 missing from the images: the compiled side search is not built on fresh checkouts (2026-12-13)
+`jugglers/_side_bnb*.so` (the exact placement's compiled B&B, `bnb: compiled`) is built by `pip install -e .` /
+`setup.py build_ext` and needs pybind11, which no Dockerfile installs (Thales's `rwam` has 3.0.4, pip-installed by
+hand; ball's `rwam` has none). Kai's ROS walk on ball died with "the compiled side search is not built". Stopgap: the
+Thales build was copied to ball (built `-O3` only, no `-march`, no AVX-512; compiled and Python searches agree on ball,
+test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/juggling_residual_learning/docker/Dockerfile`
+(or `ros_dockerfile/Dockerfile`) and rebuild, so the container's start-up `pip install -e` builds the extension.
