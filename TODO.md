@@ -3882,7 +3882,16 @@ Open ends found on the way (evidence in the README section named):
   and `pretouchdown_in3_80_110ms.yaml` (seam +27 to +33 mm, no catch under 27 mm). Peak hand acceleration per
   pattern unchanged to 0.2 g. The rung's manifest and `in_force` block are NOT changed: that is Kai's call, since
   the rung is what ran on the robot.
-- [ ] **The mid-cycle replan drops the throw's context overrides: decide on the fix** (found 2026-12-11; jrl
+  **Update 2026-12-13, with the replan fix (jrl main cec4fa45):** ablation of the single check at 50..80 ms
+  (5 ms steps), 90, 100 and 80+110 ms, direct sim, seed 0, 3 x 140 throws, `/retain/replanfix/ablation/README.md`
+  (summary in jrl `experiments/2026-12_sync_siteswap/README.md`, "The incoming-3 check with the replan fix"). Seam
+  catch rim clearance: 50 ms -0.4..+0.6 mm (one drop there), 65 ms +0.3..+2.9, 80 ms +5.5..+7.6, 90 ms +10..+12,
+  80+110 ms +32.7..+33.1 (534's own 3s >= 31.9, opening cascade/423 >= 24.2 instead of 31.7). So 80 ms is not
+  overkill; 80+110 is the sim's pick. Kai: ablate the 534 pre-touchdown times on the real robot later (2 min 534
+  demo, today's daily note); candidates 80 (current), 80+110, maybe 90. Default unchanged until then.
+- [x] **The mid-cycle replan drops the throw's context overrides: decide on the fix** — DONE 2026-12-13: Kai
+  approved; replayed onto main and merged (cec4fa45, full suite 6640 passed), row in jrl docs/PROVENANCE.md.
+  Original entry: (found 2026-12-11; jrl
   branch `replan-context-overrides`, one commit on top of `sync-siteswap`, NOT merged). `_run_mid_cycle_replan`
   (`catch_pipeline.py`) calls `_plan_catch_and_throw_trajectory` without `constraint_overrides`, so a replanned
   tail is solved on the built defaults; the seeding of the same NLPs does pass them. Evidence, direct sim,
