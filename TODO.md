@@ -4012,7 +4012,7 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   `s5_out` a2 +18 mm (+1.74, -0.57, +0.97) m/s, ball knocked out; `s5_f` a2 +24 mm (+2.02, -1.12, +1.37), drop;
   `s5_A30` a2 +24 mm (+1.24, -1.66, +0.53), drop; `s5_mid` a2 +13 mm (+1.08, -0.80, +0.20), survived;
   `s5_A32` a2-a4 +16/+17 mm (vz -0.2 to 0.0; a4's throw 103 then lands 21.5 cm off and drops before 111); with
-  offsets of +-7 mm or inward the hand descends at 1.1-2.7 m/s. 4 drops in 22 direct-sim attempts, all from this
+  offsets of +-7 mm or inward the hand descends at 0.9-2.7 m/s, at +8 to +14 mm at 0.4-1.3 m/s (a continuum). 4 drops in 22 direct-sim attempts, all from this
   catch; 0 in the ROS sim so far (`ros_ball/sym5*_sel80_s*`), where a +18 mm catch still descended at 1.6 m/s.
   What it is NOT: the pattern planner's outer limit. Planning that landing at |y| 0.32 or 0.30 instead of 0.36
   (`plan_sequence --bound c:103::0.32`, runs `s5_A32`, `s5_A30`, 5 attempts each) changes nothing. Also seen: even
