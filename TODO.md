@@ -4070,3 +4070,12 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   -> 25.5 Nm, cost 0.986 / 0.979, `runs/shift/x+0.00_z+0.00_y0.02`, `_y0.04`) but moved without replanning the
   closest balls come to 7.05 / 6.60 cm. `plan_sequence.py` uses a fixed `ContactGeometry` and DEMO_SPEC box;
   a width scan needs both (and the designs) parametrised.
+- [ ] **sym5c / sym5d bring the hand centres to 22.0-22.6 cm in the PLAN, at the start of the short ending** (2026-12-15,
+  ROS sim on Thales, recorded hand paths, successful attempts: `data/ros_sim/sandbox/2026-12-14_5b_tricks/
+  sym5d_sel80_s1` a4/5/8 0.220-0.222 m, `sym5d_sel80_cf010_s1` a3/5 0.220-0.222, `sym5c_sel80_s1` a5/8 0.226; after the
+  release of throw 100, left y +0.13, right y -0.09, under 0.23 m for 0.03-0.08 s). The cups are 22 cm corner to
+  corner (`2026-12-13_robot_session/walk_catch_floor_010.yaml`), the planner's hand gap is 0.23 on planned contacts.
+  Throw 100 is the first release of sym5c's ending (`--bound r:100-102::0.14`, released at 0.10). The catch floor
+  (`5b_tricks.sh --catch-floor`, default 010 since 85db13a0) does not act here: it is the plan, not the adaptation.
+  Not on the robot yet (2026-12-15's attempts ended by throw 31). Fix to try: replan the ending with the walk's
+  26 cm hand gap or a lower bound on that release.
