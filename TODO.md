@@ -4158,6 +4158,15 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   (posterior association source only); `label_generator.py` ~380-425 accepts a (0,0,0) never-measured sample;
   `x`/`dx` and `state_time` come from separate snapshots (one frame of skew possible). Details:
   `.claude/review-notes.md`, open cross-change concerns.
+  Checks 2026-12-16 00:35: full jrl suite on the branch 6834 passed, 5 failed (`test_feasibility_sweep_height`:
+  the compiled `_side_bnb` is not built in that worktree; the file passes on main). ROS sim on Thales, sym5d
+  seed 1, 5 attempts, branch (with the tracker interface of `state-stamp`, the sim's tracker node unchanged) vs
+  main's earlier run (`robot_20261215_failures/compare_runs.py`; `/retain/launcher_fw/jrl/data/ros_sim/sandbox/
+  2026-12-14_5b_tricks/sym5d_sel80_cf010_s1` vs the same path under the primary checkout): catches with a
+  prediction 469 of 470 vs 406 of 407, applied replans 94.0 % vs 92.6 %, replan delta_t q05 / median / q95
+  -10.9 / -0.8 / +5.6 ms vs -11.9 / +0.1 / +6.8, throws reached 21 100 103 122 122 vs 10 24 122 122 122 (branch
+  attempts 2 and 3 ended on a planning-deadline miss in the ending, the first run from a new checkout path;
+  cause not checked). No rise in refusals. NOT tested: a late launcher ball in the ROS sim.
 - [ ] **Catches lose their prediction mostly when the throw was off** (same data, 1224 catches): `no_usable_prediction`
   for 1 % of catches after a throw within 6 cm of its target, 14 % at 8-12 cm, 60 % beyond 20 cm (the
   plausibility gate, `max_catch_prediction_offset` 0.5 m in this run's config.json, can only explain throws more than 0.5 m off). 4 drops are a 7-15 cm error with the hand left at the nominal catch
