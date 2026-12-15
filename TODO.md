@@ -4143,7 +4143,7 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   (`needsReset` false) and which keeps a measured track; (d) the launcher fix above removes the trigger.
 - [ ] **Catches lose their prediction mostly when the throw was off** (same data, 1224 catches): `no_usable_prediction`
   for 1 % of catches after a throw within 6 cm of its target, 14 % at 8-12 cm, 60 % beyond 20 cm (the
-  plausibility gate, `max_catch_prediction_offset` 0.5 m in this run's config.json, explains none of it). 4 drops are a 7-15 cm error with the hand left at the nominal catch
+  plausibility gate, `max_catch_prediction_offset` 0.5 m in this run's config.json, can only explain throws more than 0.5 m off). 4 drops are a 7-15 cm error with the hand left at the nominal catch
   (cf010 a011, a021, a022: throw 54 -> 59; a012: 30 -> 35). Throw 54 (right, first sync segment) came out 7-15 cm
   short in x in 3 of 11 attempts with the same commanded offset (velocity error -0.10..-0.22 m/s): not explained.
 - [ ] **Catch floor 0.10 blocked two inward corrections in the first six attempts** (cf010 a005: throw 17's catch
