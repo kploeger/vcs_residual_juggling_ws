@@ -4019,7 +4019,7 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   the good catches there are glancing (hand vy -1.3 to -1.7 m/s under a ball with vy 0; every other catch matches
   the ball's sideways velocity), in sym's hard switch too (`s_h9_sel` throw 105). In the failed catch the hand is
   6.5 cm off the ball's line and 3 cm below the catch point 50 ms before contact, then swings forward and up.
-  That does NOT violate the pre-touchdown cone (corrected 2026-12-15 04:50; an earlier version of this entry said
+  That does NOT violate the pre-touchdown cone (corrected 2026-12-15 03:55; an earlier version of this entry said
   it must): the cone's apex is the tool and its axis the tool normal
   (`juggle_planning/constraints/cone_constraints.py`, PreTouchdownConeConstraint), so a tilted cup scooping up to
   the ball has the ball inside its cone. Nothing in the NLP bounds the hand's velocity at touchdown, so the scoop
