@@ -4005,14 +4005,24 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   pattern planner has no term for it: `design_pattern --high-release` is a hand-set floor, and the design it finds
   (`designs/tricks_lead0.5_low_j1.json`, routine sym5q) pays with J4 108 %, empty-hand peaks of 4.6-5.6 m/s and a
   5-throw switch.
-- [ ] **The catch before the first cascade throw after the hard switch has a second solution with a rising hand.**
-  Throw 103 of sym5 / sym5o (`ssbank_left_i6_p5_o5_t44_s8`, a 0.66 s segment, dwell 0.44 s): hand velocity at
-  touchdown (+1.74, -0.57, +0.97) m/s in `s5_out` attempt 2 (ball knocked out, the run's only drop) and
-  (+1.08, -0.80, +0.20) in `s5_mid` attempt 2; elsewhere it descends at 1.3-2.6 m/s (`touchdown_state.py`). The
-  NLP took 15 iterations / 30 ms there instead of 6-11. sel80 has both pre-touchdown instants active on that
-  segment, so the cone at 50 and 80 ms does not exclude it. In the ROS sim the hand descended in the 5 attempts
-  checked, but throw 103 is the lowest rim clearance of every settled attempt (+23 to +25 mm). Candidates: a bound
-  on the hand's vertical velocity at touchdown, or a warm start from the periodic catch.
+- [ ] **The catch before the first cascade throw after the hard switch goes flat or rising when the ball lands
+  16 mm or more outward** (throw 103 of the sym5 routines, `ssbank_left_i6_p5_o5_t44_s8`: a 0.66 s segment, catch
+  0.22 s in, then a 0.44 s dwell). Direct sim, hand velocity at touchdown (`touchdown_state.py`) against the planned
+  catch point's offset from nominal (`catch_x_planned - catch_x_nominal`, y):
+  `s5_out` a2 +18 mm (+1.74, -0.57, +0.97) m/s, ball knocked out; `s5_f` a2 +24 mm (+2.02, -1.12, +1.37), drop;
+  `s5_A30` a2 +24 mm (+1.24, -1.66, +0.53), drop; `s5_mid` a2 +13 mm (+1.08, -0.80, +0.20), survived;
+  `s5_A32` a2-a4 +16/+17 mm (vz -0.2 to 0.0; a4's throw 103 then lands 21.5 cm off and drops before 111); with
+  offsets of +-7 mm or inward the hand descends at 1.1-2.7 m/s. 4 drops in 22 direct-sim attempts, all from this
+  catch; 0 in the ROS sim so far (`ros_ball/sym5*_sel80_s*`), where a +18 mm catch still descended at 1.6 m/s.
+  What it is NOT: the pattern planner's outer limit. Planning that landing at |y| 0.32 or 0.30 instead of 0.36
+  (`plan_sequence --bound c:103::0.32`, runs `s5_A32`, `s5_A30`, 5 attempts each) changes nothing. Also seen: even
+  the good catches there are glancing (hand vy -1.3 to -1.7 m/s under a ball with vy 0; every other catch matches
+  the ball's sideways velocity), in sym's hard switch too (`s_h9_sel` throw 105), and at -50 ms the hand of the
+  failed catch is 6.5 cm off the ball's line and below the catch point, which the pre-touchdown cone (active at 50
+  and 80 ms on that segment by sel80) should not allow. So either the replan of that catch runs without the cone
+  or its solve is not converged when applied (the first solves took 15-18 iterations / 27-41 ms against 6-11).
+  Not looked at: the replan's constraint set for this throw, and why the 6 thrown at slot 97 lands 16-24 mm
+  outward on attempts 2-4 and near nominal on 1 and 5.
 - [ ] **Attempt 1 of the ROS sim catches throw 9 (opening cascade, left) at +1.8 / +3.9 mm rim clearance**
   (`ros_ball/sym5_sel80_s1`, `sym5o_sel80_s1`, `cup_approach.py --attempt 1`); from attempt 4 no catch of the
   routine is below +22 mm.
