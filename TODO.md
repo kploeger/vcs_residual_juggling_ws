@@ -4053,8 +4053,8 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   `scan_cap195.jsonl`): sym5c moved 2 cm up or 2 cm towards the robot reads 114-122 % at the left arm's J4, 4 cm
   141-161 % (every left 6x of (6x,4x): 82 Nm against 46, q4 at the cap of 1.85 rad from `elbow_cap_185.yaml`). With
   1.95 rad the cliff moves 4 cm and (-2, +2) cm is the best point found (cost 0.975, peak 94 -> 89 %). Kai's call
-  whether 1.95 is acceptable on the robot; nothing changed in the stack. Relevant to any hardware offset of the
-  pattern (OptiTrack recalibration, tool length): 2 cm of z is inside the margin of error of where the cliff is.
+  whether 1.95 is acceptable on the robot; nothing changed in the stack. Six attempts there: 5/6, the baseline's
+  attempt-2 drop before throw 106 (`runs/shift_cap195_6att`). Not checked in the ROS sim (ball was on the robot).
 - [ ] **The chain's last five throws have targets the pattern planner did not place** (2026-12-15):
   `chains/tricks_sym_lead05_mid_r13_end.chain.json` beats 115-119 land after the plan's end; by
   `2026-12-15_pattern_shift/shift_pattern.py::closest` without the `beat + value <= last beat` filter beats 118 / 119
