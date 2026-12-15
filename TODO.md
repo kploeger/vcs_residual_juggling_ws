@@ -4029,6 +4029,13 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   candidate: split the beat the switch costs between dwell and vacant time (0.33 / 0.33 s) instead of one 0.44 s
   dwell. Not looked at: why the 6 thrown at slot 97 lands 16-24 mm outward on attempts 2-4 and near nominal on 1
   and 5.
+  Tried and rejected (2026-12-15, sym5b chain, 6 attempts each, same seed; the direct sim is deterministic per
+  seed, `s5b_ref` repeats `s5_f` attempt for attempt): `vacant_hand_velocity_cost` weight raised on segment 8 only
+  (a parameter, no new NLPs; cfgs `/retain/robot_1214/sym/sel80_vac300k.yaml`, `sel80_vac1000k.yaml`). 1e5
+  (`s5b_ref`): 5/6, the attempt-2 scoop. 3e5 (`s5b_vac300k`): 4/6, scoops at +31 and +20 mm. 1e6
+  (`s5b_vac1000k`): 6/6, the hand descends at 1.1-1.8 m/s at +17 and +21 mm, but the left arm's J4 reads
+  119-150 % of the limit for 11-18 ms in EVERY attempt (61-76 Nm in the vacant phase after throw 101; 96-101 %
+  without), so it is no fix.
 - [ ] **Attempt 1 of the ROS sim catches throw 9 (opening cascade, left) at +1.8 / +3.9 mm rim clearance**
   (`ros_ball/sym5_sel80_s1`, `sym5o_sel80_s1`, `cup_approach.py --attempt 1`); from attempt 4 no catch of the
   routine is below +22 mm.
