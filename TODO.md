@@ -3993,3 +3993,30 @@ hand; ball's `rwam` has none). Kai's ROS walk on ball died with "the compiled si
 Thales build was copied to ball (built `-O3` only, no `-march`, no AVX-512; compiled and Python searches agree on ball,
 test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/juggling_residual_learning/docker/Dockerfile`
 (or `ros_dockerfile/Dockerfile`) and rebuild, so the container's start-up `pip install -e` builds the extension.
+
+## 5b_tricks routine sym5: open ends (2026-12-15, jrl main f8d589d3; README of experiments/sandbox/2026-12-14_5b_tricks)
+
+- [ ] **J1 over the motor limit at the release of the inner high throws.** The J1 peak of every 6x / 6 sits at its
+  release and grows the further in the hand releases: 97-99 Nm from |y| >= 0.27, 100-106 at 0.21, 114-117 at 0.13,
+  119-126 at 0.08-0.10 in the direct sim (`release_torque.py` on `/retain/sync_siteswap/runs/s5_mid`, `s_h9_sel`,
+  `s5_q`), limit 117.8. In the ROS sim sym5's (6x,4)* reads 134-137 Nm (120-122 % for 10-20 ms,
+  `ros_ball/sym5_sel80_s1`, attempts 3-8), sym's 116-120 at nearly the same release point; that difference is not
+  explained. Why an inner release costs J1 is not established either (only the dose-response is measured). The
+  pattern planner has no term for it: `design_pattern --high-release` is a hand-set floor, and the design it finds
+  (`designs/tricks_lead0.5_low_j1.json`, routine sym5q) pays with J4 108 %, empty-hand peaks of 4.6-5.6 m/s and a
+  5-throw switch.
+- [ ] **The catch before the first cascade throw after the hard switch has a second solution with a rising hand.**
+  Throw 103 of sym5 / sym5o (`ssbank_left_i6_p5_o5_t44_s8`, a 0.66 s segment, dwell 0.44 s): hand velocity at
+  touchdown (+1.74, -0.57, +0.97) m/s in `s5_out` attempt 2 (ball knocked out, the run's only drop) and
+  (+1.08, -0.80, +0.20) in `s5_mid` attempt 2; elsewhere it descends at 1.3-2.6 m/s (`touchdown_state.py`). The
+  NLP took 15 iterations / 30 ms there instead of 6-11. sel80 has both pre-touchdown instants active on that
+  segment, so the cone at 50 and 80 ms does not exclude it. In the ROS sim the hand descended in the 5 attempts
+  checked, but throw 103 is the lowest rim clearance of every settled attempt (+23 to +25 mm). Candidates: a bound
+  on the hand's vertical velocity at touchdown, or a warm start from the periodic catch.
+- [ ] **Attempt 1 of the ROS sim catches throw 9 (opening cascade, left) at +1.8 / +3.9 mm rim clearance**
+  (`ros_ball/sym5_sel80_s1`, `sym5o_sel80_s1`, `cup_approach.py --attempt 1`); +27 mm and more from attempt 4.
+  The cascades keep the 50 ms pre-touchdown instant only (the 80 ms one made 250 Nm J1 spikes there, `sym_all80_s0`).
+- [ ] **Entry into (6x,4)* from (6x,4x) is still placed over ~6 throws**, and the fade to sync still shortens the
+  left hand's vacant phase to 0.1925 s. The delayed-throw lead-in (`sequence.demo_sections(lead_in="delay")`) and
+  the frozen-section switch (`plan_sequence --freeze-section`) were only applied to the half-shower entry and the
+  (6x,4)* -> (6,4x)* switch.
