@@ -687,6 +687,10 @@ code and the data* that would otherwise be lost between sessions.
   a number goes into the planning paper. Evidence frames: floor at start vs end
   per attempt, made with ffmpeg crops of the per-attempt clips (crop=2160:1100:0:2700
   of the rotated phone frame); notes in `~/Videos/siteswap_streak/cuts.txt`.
+  - 2026-12-15, same miss in the learn_40 timeline: 5b_tricks sym5d_sel80_cf010_s0 att20 (ball run dir
+    data/real/sandbox/2026-12-14_5b_tricks/, timeline.json `success: true`, `ball_dropped: false`, 122 throws)
+    drops a ball onto the base plate ~1.4 s before the last catch (phone PXL_20261215_164721629.mp4 at
+    ~905.2 s; notes `~/Videos/5b_tricks/cuts.txt`). att18-19 clean by the floor check.
 
 - [ ] **Ctrl-C between attempts logs a phantom attempt with a stale start.**
   (2026-11-05, video-cutting session.) `runners/experiment_utils.py:951` takes
