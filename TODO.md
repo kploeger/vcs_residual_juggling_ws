@@ -4048,3 +4048,23 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   left hand's vacant phase to 0.1925 s. The delayed-throw lead-in (`sequence.demo_sections(lead_in="delay")`) and
   the frozen-section switch (`plan_sequence --freeze-section`) were only applied to the half-shower entry and the
   (6x,4)* -> (6,4x)* switch.
+- [ ] **The sync routines sit 2 cm from a J4 cliff made by the elbow cap** (2026-12-15, direct sim, one attempt
+  per point, `jrl experiments/sandbox/2026-12-15_pattern_shift/README.md`, records `scan_cap185.jsonl` /
+  `scan_cap195.jsonl`): sym5c moved 2 cm up or 2 cm towards the robot reads 114-122 % at the left arm's J4, 4 cm
+  141-161 % (every left 6x of (6x,4x): 82 Nm against 46, q4 at the cap of 1.85 rad from `elbow_cap_185.yaml`). With
+  1.95 rad the cliff moves 4 cm and (-2, +2) cm is the best point found (cost 0.975, peak 94 -> 89 %). Kai's call
+  whether 1.95 is acceptable on the robot; nothing changed in the stack. Relevant to any hardware offset of the
+  pattern (OptiTrack recalibration, tool length): 2 cm of z is inside the margin of error of where the cliff is.
+- [ ] **The chain's last five throws have targets the pattern planner did not place** (2026-12-15):
+  `chains/tricks_sym_lead05_mid_r13_end.chain.json` beats 115-119 land after the plan's end; by
+  `2026-12-15_pattern_shift/shift_pattern.py::closest` without the `beat + value <= last beat` filter beats 118 / 119
+  pass at 4.41 cm and 115 / 116 at 5.96 cm, where `plan_sequence.py` reports 7.44 cm for the sequence. Not checked:
+  whether those balls are ever in the air together in a run (the routine ends in a catch-and-stop), or whether the
+  other sync chains have the same tail.
+- [ ] **`rank_runs.py`'s `gap_mm` means nothing for a raised pattern** (2026-12-15): its "in flight" test is a fixed
+  0.65 m height, so with the pattern 4 cm up it counts balls in the hands (`runs/shift/x+0.04_z+0.04`: -4 mm, the
+  same flights as the baseline's 29 mm). Fix: threshold relative to the chain's geometry z.
+- [ ] **Pattern width cannot be scanned yet** (2026-12-15): each hand 2 / 4 cm outward lowers J1 (RMS 27.1 -> 26.3
+  -> 25.5 Nm, cost 0.986 / 0.979, `runs/shift/x+0.00_z+0.00_y0.02`, `_y0.04`) but moved without replanning the
+  closest balls come to 7.05 / 6.60 cm. `plan_sequence.py` uses a fixed `ContactGeometry` and DEMO_SPEC box;
+  a width scan needs both (and the designs) parametrised.
