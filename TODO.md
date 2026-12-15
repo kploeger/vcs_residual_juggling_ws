@@ -4137,10 +4137,21 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   early (the five above, cf010 a020 throw 3 = the LEFT launcher ball at -47 ms, and a020 throw 28 at -60 ms).
   Also seen: the seeded track falls from z = 3.0 m (state 0.28-0.30 m below the 3.3 m model that times the launch,
   touchdown 31-42 ms early); the fitted apex of the real balls is 3.17 m.
-  Fixes (none applied yet): (a) anchor predictions at the state's own stamp (BallStateArray header), not
-  `last_update_time`; (b) gate staleness on `last_measurement_time` and refuse a never-measured state;
-  (c) make the +0.5 s launcher update association-only (match_*, no update_*), which the tracker supports
-  (`needsReset` false) and which keeps a measured track; (d) the launcher fix above removes the trigger.
+  Fixes, on branches, NOT merged and NOT on Ball (2026-12-16 00:10):
+  (a) jrl `launcher-ball-track` (67299a37): predictions anchored at the state's own stamp
+  (`RosBall.state_time`), staleness counted from `last_measurement_time`, a never-measured state refused as
+  `never_measured`. `robot_20261215_failures/fix_replay.py` on the 24 attempts: of 1209 applied replans 5 are
+  refused (cf010 a007 / a017 throw 4, a020 throws 3 and 28, sel80 a001 throw 19), 3 move from -54..-63 ms to
+  -4..-13 ms (a002, a009, a016), 1201 unchanged to 0.1 ms.
+  (b) optitrack-ball-tracker `state-stamp` (8281b5a): `get_state_stamp`, and a tracker BUG found on the way: a
+  DEFERRED state reset (`drainPendingReset`) left `measurement_backed` true and `last_measurement_time` at the
+  last marker before the reset, so the three overwritten tracks reported themselves as measured 50 ms ago while
+  coasting on the model (recorded: a002 / a009 / a016, `backed 1.0`, frames_since_update 13 at t_start + 0.02).
+  Fixed there with a unit test; needs a catkin build where it is deployed. Generic package: Kai's call.
+  Still open: (c) make the +0.5 s launcher update association-only when the ball's own track is already
+  measured (`launchers.py:1548`; keeps a measured track, 47 of 48 on-time launcher balls are measured by then);
+  (d) the launcher fix above removes the trigger. Before Ball: full suite, review, and a ROS-sim run with a
+  late launcher ball (the ROS sim has no knob for that yet).
 - [ ] **Catches lose their prediction mostly when the throw was off** (same data, 1224 catches): `no_usable_prediction`
   for 1 % of catches after a throw within 6 cm of its target, 14 % at 8-12 cm, 60 % beyond 20 cm (the
   plausibility gate, `max_catch_prediction_offset` 0.5 m in this run's config.json, can only explain throws more than 0.5 m off). 4 drops are a 7-15 cm error with the hand left at the nominal catch
