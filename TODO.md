@@ -4165,8 +4165,13 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   is 0.29-0.44 m/s low in vertical velocity in those three, and low in most attempts (a014 -0.29, a015 -0.28,
   a019 -0.22, a010 -0.21, a018 -0.14; a008, a013, a020 within 0.07, where the clearance is ~0.2 m). So the plan has
   ~12 cm of air between the incoming ball of 51 and the outgoing ball of 54 when both are on target, and a throw 51
-  that is 0.3 m/s low uses all of it. Open: why throw 51's vertical error is not learned away over 20 attempts
-  (it is the last throw before the pattern switch), and whether the fade can give that pair more room (offline).
+  that is 0.3 m/s low uses all of it. Open: whether the fade can give that pair more room (offline), and why
+  throw 51 is erratic. It is NOT the learner (`t51_learning.py`): the commanded vertical offset moves from -0.14 to
+  +0.06 m/s over the attempts and the error does not follow (a020 +0.041 -> -0.02, a021 +0.055 -> -0.29, a022
+  +0.060 -> -0.33), while every other left throw 41-55 is within +-0.08 m/s. Not the catch before it either
+  (`t51_cause.py`: touchdown error of throw 46 and the catch adaptation correlate with it at |r| ~ 0.4, n = 11).
+  Next to look at: the left arm's torques and tracking error at the release of throw 51 (the hand's path after
+  that release is the first of the sync segment).
   The logged touchdown error of throw 54 in a021 is contaminated (its fit window runs into the contact). After the
   hit the tracker carries a phantom: the estimate leaves its mocap point, is put into the left hand at the planned
   catch and "thrown" as throw 59, while `frames_since_update` stays 0.
