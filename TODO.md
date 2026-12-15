@@ -4085,3 +4085,28 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   (`5b_tricks.sh --catch-floor`, default 010 since 85db13a0) does not act here: it is the plan, not the adaptation.
   Not on the robot yet (2026-12-15's attempts ended by throw 31). Fix to try: replan the ending with the walk's
   26 cm hand gap or a lower bound on that release.
+- [ ] **The second ball of the right launcher is ~56 ms late at cycle_time 0.44 (reload limit), and costs attempts**
+  (2026-12-15, WAM, sym5d: `/retain/sync_siteswap/runs/real_ball/{sym5d_sel80_s0,sym5d_sel80_cf010_s0}`, 24 attempts;
+  `jrl experiments/sandbox/2026-12-14_5b_tricks/robot_20261215_failures/launcher_arrival.py`). Free-fall fit to the raw
+  tracker data, arrival at catch height vs plan: first right ball +5 ms (sd 4), left ball -6 ms (sd 7), second right
+  ball median +56 ms, range +52..+82, 24 of 24; same apex (3.17 m), so it is released late. The two right launches are
+  0.44 s apart in the plan, `catkin_ws/src/ball_launcher/src/ball_launcher/ball_launcher.py:66-71` gives ~0.49 s as
+  the minimum cycle (0.17 push + 0.07 pull back + 0.25 magazine). The ball comes through hand height at t = 0.72-0.74 s
+  (plan 0.66) with the hand already carrying (vz -1.6, vy +1.0 m/s), 28-95 mm off the cup centre when it is caught.
+  Options: shorten the launcher cycle by >= 60 ms, plan the opening for it (first right ball ~55 ms early or the
+  second catch late), or a 0.5 s opening.
+- [ ] **Splice replan moves the late launcher ball's catch 30 ms EARLY: 5 of 5 such attempts lose the ball outright**
+  (same data, `launcher_catch.py`). Throw 4 `catch_t_planned` 0.190 (nominal 0.220) in cf010 attempts 002, 007, 009,
+  016, 017, with `replan_history[0].delta_t` -0.049 / -0.0625 while the ball was +56..+82 ms LATE; the ball passes
+  134-186 mm from the hand. With the catch left nominal (13 attempts, `no_usable_prediction`) or +10 ms (6 attempts) it
+  was caught 19 of 19, and all 4 complete attempts are in the nominal group. Why the replan's prediction is ~110 ms
+  off is not known (launcher-fed track, model release time vs first measurements?).
+- [ ] **Catches lose their prediction mostly when the throw was off** (same data, 1224 catches): `no_usable_prediction`
+  for 1 % of catches after a throw within 6 cm of its target, 14 % at 8-12 cm, 60 % beyond 20 cm (the 0.25 m
+  plausibility gate explains only the last). 4 drops are a 7-15 cm error with the hand left at the nominal catch
+  (cf010 a011, a021, a022: throw 54 -> 59; a012: 30 -> 35). Throw 54 (right, first sync segment) came out 7-15 cm
+  short in x in 3 of 11 attempts with the same commanded offset (velocity error -0.10..-0.22 m/s): not explained.
+- [ ] **Catch floor 0.10 blocked two inward corrections in the first six attempts** (cf010 a005: throw 17's catch
+  wanted -94 mm in y, got 0, ball 109 mm from the hand; a003: throw 21's own catch wanted -72 mm, got 0, the throw
+  then went 27 cm wide). Both while throws were still being learned (>8 cm errors 15-27 % in attempts 1-10, 0-3 %
+  after, 10-12 % in the two sync-star segments). Not a reason to loosen it by itself; note when judging 005 vs 010.
