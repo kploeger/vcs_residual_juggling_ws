@@ -689,8 +689,10 @@ code and the data* that would otherwise be lost between sessions.
   of the rotated phone frame); notes in `~/Videos/siteswap_streak/cuts.txt`.
   - 2026-12-15, same miss in the learn_40 timeline: 5b_tricks sym5d_sel80_cf010_s0 att20 (ball run dir
     data/real/sandbox/2026-12-14_5b_tricks/, timeline.json `success: true`, `ball_dropped: false`, 122 throws)
-    drops a ball onto the base plate ~1.4 s before the last catch (phone PXL_20261215_164721629.mp4 at
-    ~905.2 s; notes `~/Videos/5b_tricks/cuts.txt`). att18-19 clean by the floor check.
+    drops a ball onto the base plate ~19 s into the 27.7 s juggle, ~8.9 s before the last catch; the robot
+    finishes all 122 throws with four balls (phone PXL_20261215_164721629.mp4 at ~897.7 s, also the loudest
+    impact in the audio; notes `~/Videos/5b_tricks/cuts.txt`). A plate landing, so likely the floor-rule miss
+    below ("floor rule that misses arm drops"). att18-19 clean by the floor check.
 
 - [ ] **Ctrl-C between attempts logs a phantom attempt with a stale start.**
   (2026-11-05, video-cutting session.) `runners/experiment_utils.py:951` takes
