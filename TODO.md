@@ -4168,8 +4168,13 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   that is 0.3 m/s low uses all of it. Open: whether the fade can give that pair more room (offline), and why
   throw 51 is erratic. It is NOT the learner (`t51_learning.py`): the commanded vertical offset moves from -0.14 to
   +0.06 m/s over the attempts and the error does not follow (a020 +0.041 -> -0.02, a021 +0.055 -> -0.29, a022
-  +0.060 -> -0.33), while every other left throw 41-55 is within +-0.08 m/s. Not the catch before it either
-  (`t51_cause.py`: touchdown error of throw 46 and the catch adaptation correlate with it at |r| ~ 0.4, n = 11).
+  +0.060 -> -0.33; holds from a010 on, a008's -0.142 -> -0.07 is the one pair that could match), while the
+  other left throws 41-55 are mostly within +-0.08 m/s (exceptions: a008 throws 53 / 55 at -0.12 / -0.14, a010
+  throws 49 / 55 at +0.14 / +0.10). Whether the catch before it plays a part is INCONCLUSIVE (`t51_cause.py`:
+  touchdown error of throw 46 and the catch's time shift correlate with it at |r| ~ 0.4, n = 11, p ~ 0.2-0.3,
+  and a008's -94 / -89 mm touchdown error drives the sample; the catch's position shift was not correlated).
+  (Wording corrected after review, 2026-12-16 00:15: this first said "every other left throw within 0.08" and
+  "not the catch before it either".)
   Next to look at: the left arm's torques and tracking error at the release of throw 51 (the hand's path after
   that release is the first of the sync segment).
   The logged touchdown error of throw 54 in a021 is contaminated (its fit window runs into the contact). After the
