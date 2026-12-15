@@ -4095,15 +4095,55 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   (plan 0.66) with the hand already carrying (vz -1.6, vy +1.0 m/s), 28-95 mm off the cup centre when it is caught.
   Options: shorten the launcher cycle by >= 60 ms, plan the opening for it (first right ball ~55 ms early or the
   second catch late), or a 0.5 s opening.
+  2026-12-15 night, why the reload takes 0.25 s: the firmware reads the stepper limits with a 16-bit `atoi`
+  (`ball_launcher/arduino/arduino.ino` `str2int`), so the configured 220000 steps/s^2 has always been 23392 (110000
+  before it: 21072, hence the "5 %" the doubling gained). Cycle-accurate simulation of the firmware (simavr,
+  `ball_launcher` branch `fast-reload`, `arduino/sim/README.md`): 378 steps as a symmetric triangle, 239 ms, peak
+  3000 steps/s, the same for "220000" and 23392. Built on that branch (8f9f3f4, NOT on the launchers yet): firmware
+  command `srp` (asymmetric trapezoid, e.g. 40000/80000 -> 164 ms, 60000/120000 -> 134 ms simulated),
+  `BallLauncher.FAST_RELOAD_PROFILE` used only for reloads whose next launch comes sooner than the standard cycle,
+  a warning before the first ball when a gap cannot be kept, and `tests/reload_profile_sweep.py` (step loss counted
+  by homing). Open: flash both Unos, run the sweep empty and with balls, set the profile, then check the second
+  right ball's arrival with `launcher_arrival.py`.
 - [ ] **Splice replan moves the late launcher ball's catch 30 ms EARLY: 5 of 5 such attempts lose the ball outright**
   (same data, `launcher_catch.py`). Throw 4 `catch_t_planned` 0.190 (nominal 0.220) in cf010 attempts 002, 007, 009,
-  016, 017, with `replan_history[0].delta_t` -0.049 / -0.0625 while the ball was +56..+82 ms LATE; the ball passes
+  016, 017, with `replan_history[0].delta_t` -0.045..-0.0625 while the ball was +56..+82 ms LATE; the ball passes
   134-186 mm from the hand. With the catch left nominal (13 attempts, `no_usable_prediction`) or +10 ms (6 attempts) it
-  was caught 19 of 19, and all 4 complete attempts are in the nominal group. Why the replan's prediction is ~110 ms
-  off is not known (launcher-fed track, model release time vs first measurements?).
+  was caught 19 of 19, and all 4 complete attempts are in the nominal group.
+  CAUSE (2026-12-15 night; `robot_20261215_failures/{replan_t23,ball4_track,launcher_track_state,coasting_bias}.py`):
+  the "prediction" is not a measurement. In all five the replan's `delta_pos_norm` is 1.3e-8 m: the ball state is
+  the launcher MODEL (free fall from the planned release), coasting, and it is stamped too old. Three steps:
+  1. Because the ball leaves 56 ms late, the track seeded at the planned release never meets it: ball 4's track is
+     not measurement-backed for the first 0.45 s in 24 of 24 attempts (balls 2 and 3: backed in 47 of 48).
+  2. `launchers.py:1549` (`handle_ball_track_update_launch`, published 50 ms before t_launch + 0.5 s) hands the
+     application id to the nearest track, which is the real ball's (the state snaps onto the measurements at
+     t_start - 0.075 s, predicted +50..+59 ms late, correct), and at its stamp OVERWRITES that track with the model
+     state (the tracker resets a matched track, no protection for a measured one: `optitrack-ball-tracker
+     .../multi_ball_tracker_impl.hpp` `applyStateReset`, deferred `pendingReset`). The model is then 0.19-0.26 m
+     below the real ball; the tracker's measurement gate is 0.20 m (`config/ball_tracker_config.yaml`
+     `max_measurement_association_threshold`). Ball <= 50 ms late: inside the gate, the track recovers in ~3 frames
+     (12 attempts). >= 53 ms late: outside, the track coasts on the model until it dies 50 frames later (10
+     attempts; 2 more never locked at all).
+  3. `catch_pipeline.py:1262` anchors a prediction at `last_update_time`, which is right for a measured state and
+     wrong for a coasting one (the tracker publishes the state predicted to the frame time, but `last_update_time`
+     stays at the reset): the predicted catch comes out early by the state's age, and `max_ball_state_age: 0.1`
+     lets ages up to 100 ms through. Replan at t_start + ~0.02 s on a state reset at t_start - 0.03 s: -45..-63 ms,
+     clamped to -30 ms.
+  Whether a catch is hit by it depends on when it was planned: before the snap the state is > 100 ms stale ->
+  `no_usable_prediction` -> no ball retained -> no replan (the 13 nominal catches); after the snap a ball is
+  retained and the replan reads the overwritten state (cf010 002, 009, 016), or the never-measured state (007, 017,
+  where the plan-time prediction was already the model, -28 / -39 ms).
+  Outside ball 4 it is rare: 9 of 1209 applied replans ran on a coasting state, 7 of them moved the catch > 20 ms
+  early (the five above, cf010 a020 throw 3 = the LEFT launcher ball at -47 ms, and a020 throw 28 at -60 ms).
+  Also seen: the seeded track falls from z = 3.0 m (state 0.28-0.30 m below the 3.3 m model that times the launch,
+  touchdown 31-42 ms early); the fitted apex of the real balls is 3.17 m.
+  Fixes (none applied yet): (a) anchor predictions at the state's own stamp (BallStateArray header), not
+  `last_update_time`; (b) gate staleness on `last_measurement_time` and refuse a never-measured state;
+  (c) make the +0.5 s launcher update association-only (match_*, no update_*), which the tracker supports
+  (`needsReset` false) and which keeps a measured track; (d) the launcher fix above removes the trigger.
 - [ ] **Catches lose their prediction mostly when the throw was off** (same data, 1224 catches): `no_usable_prediction`
-  for 1 % of catches after a throw within 6 cm of its target, 14 % at 8-12 cm, 60 % beyond 20 cm (the 0.25 m
-  plausibility gate explains only the last). 4 drops are a 7-15 cm error with the hand left at the nominal catch
+  for 1 % of catches after a throw within 6 cm of its target, 14 % at 8-12 cm, 60 % beyond 20 cm (the
+  plausibility gate, `max_catch_prediction_offset` 0.5 m in this run's config.json, explains none of it). 4 drops are a 7-15 cm error with the hand left at the nominal catch
   (cf010 a011, a021, a022: throw 54 -> 59; a012: 30 -> 35). Throw 54 (right, first sync segment) came out 7-15 cm
   short in x in 3 of 11 attempts with the same commanded offset (velocity error -0.10..-0.22 m/s): not explained.
 - [ ] **Catch floor 0.10 blocked two inward corrections in the first six attempts** (cf010 a005: throw 17's catch
