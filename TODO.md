@@ -4150,8 +4150,14 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   Fixed there with a unit test; needs a catkin build where it is deployed. Generic package: Kai's call.
   Still open: (c) make the +0.5 s launcher update association-only when the ball's own track is already
   measured (`launchers.py:1548`; keeps a measured track, 47 of 48 on-time launcher balls are measured by then);
-  (d) the launcher fix above removes the trigger. Before Ball: full suite, review, and a ROS-sim run with a
-  late launcher ball (the ROS sim has no knob for that yet).
+  (d) the launcher fix above removes the trigger. Before Ball: full suite, and a ROS-sim run with a
+  late launcher ball (the ROS sim has no knob for that yet). Reviewed 2026-12-16 (no blocking finding; the
+  stale-measurement exemption and a missing-interface warning fixed in db1d6c36). From that review, open:
+  deploy jrl and tracker TOGETHER (jrl alone on the old tracker only gets the anchor fix for the three
+  overwritten cases); `env_glue.py:1943` `_use_posterior_for_track_match` still ages by `last_update_time`
+  (posterior association source only); `label_generator.py` ~380-425 accepts a (0,0,0) never-measured sample;
+  `x`/`dx` and `state_time` come from separate snapshots (one frame of skew possible). Details:
+  `.claude/review-notes.md`, open cross-change concerns.
 - [ ] **Catches lose their prediction mostly when the throw was off** (same data, 1224 catches): `no_usable_prediction`
   for 1 % of catches after a throw within 6 cm of its target, 14 % at 8-12 cm, 60 % beyond 20 cm (the
   plausibility gate, `max_catch_prediction_offset` 0.5 m in this run's config.json, can only explain throws more than 0.5 m off). 4 drops are a 7-15 cm error with the hand left at the nominal catch
