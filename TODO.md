@@ -4017,12 +4017,18 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   What it is NOT: the pattern planner's outer limit. Planning that landing at |y| 0.32 or 0.30 instead of 0.36
   (`plan_sequence --bound c:103::0.32`, runs `s5_A32`, `s5_A30`, 5 attempts each) changes nothing. Also seen: even
   the good catches there are glancing (hand vy -1.3 to -1.7 m/s under a ball with vy 0; every other catch matches
-  the ball's sideways velocity), in sym's hard switch too (`s_h9_sel` throw 105), and at -50 ms the hand of the
-  failed catch is 6.5 cm off the ball's line and below the catch point, which the pre-touchdown cone (active at 50
-  and 80 ms on that segment by sel80) should not allow. So either the replan of that catch runs without the cone
-  or its solve is not converged when applied (the first solves took 15-18 iterations / 27-41 ms against 6-11).
-  Not looked at: the replan's constraint set for this throw, and why the 6 thrown at slot 97 lands 16-24 mm
-  outward on attempts 2-4 and near nominal on 1 and 5.
+  the ball's sideways velocity), in sym's hard switch too (`s_h9_sel` throw 105). In the failed catch the hand is
+  6.5 cm off the ball's line and 3 cm below the catch point 50 ms before contact, then swings forward and up.
+  That does NOT violate the pre-touchdown cone (corrected 2026-12-15 04:50; an earlier version of this entry said
+  it must): the cone's apex is the tool and its axis the tool normal
+  (`juggle_planning/constraints/cone_constraints.py`, PreTouchdownConeConstraint), so a tilted cup scooping up to
+  the ball has the ball inside its cone. Nothing in the NLP bounds the hand's velocity at touchdown, so the scoop
+  is a second solution, reached when the catch point is pushed outward (first solves 15-18 iterations / 27-41 ms
+  against 6-11). Candidates, both a change of every catch NLP (Kai's call): a bound on the hand's velocity along
+  the tool normal at contact (not rising), or a cost on the hand-ball relative velocity there. Pattern-level
+  candidate: split the beat the switch costs between dwell and vacant time (0.33 / 0.33 s) instead of one 0.44 s
+  dwell. Not looked at: why the 6 thrown at slot 97 lands 16-24 mm outward on attempts 2-4 and near nominal on 1
+  and 5.
 - [ ] **Attempt 1 of the ROS sim catches throw 9 (opening cascade, left) at +1.8 / +3.9 mm rim clearance**
   (`ros_ball/sym5_sel80_s1`, `sym5o_sel80_s1`, `cup_approach.py --attempt 1`); from attempt 4 no catch of the
   routine is below +22 mm.
