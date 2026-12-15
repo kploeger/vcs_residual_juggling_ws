@@ -4146,6 +4146,19 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   plausibility gate, `max_catch_prediction_offset` 0.5 m in this run's config.json, can only explain throws more than 0.5 m off). 4 drops are a 7-15 cm error with the hand left at the nominal catch
   (cf010 a011, a021, a022: throw 54 -> 59; a012: 30 -> 35). Throw 54 (right, first sync segment) came out 7-15 cm
   short in x in 3 of 11 attempts with the same commanded offset (velocity error -0.10..-0.22 m/s): not explained.
+  EXPLAINED 2026-12-15 night (video V63 in `~/Videos/5b_tricks`, camera next to the replay, synced to ~2 ms;
+  `robot_20261215_failures/t54_collision_check.py`): throw 54 is not short, its ball is HIT in the air. The ball of
+  throw 51 (left hand, the last throw of the fade into sync) comes down early onto the right hand and meets the
+  ball of throw 54 ~0.1 s after its release: closest approach of the two recorded ball states 37 / 66 / 69 mm in
+  cf010 a011 / a021 / a022 (a ball is 75 mm), 94-205 mm in the other eight attempts that reached throw 54. Throw 51
+  is 0.29-0.44 m/s low in vertical velocity in those three, and low in most attempts (a014 -0.29, a015 -0.28,
+  a019 -0.22, a010 -0.21, a018 -0.14; a008, a013, a020 within 0.07, where the clearance is ~0.2 m). So the plan has
+  ~12 cm of air between the incoming ball of 51 and the outgoing ball of 54 when both are on target, and a throw 51
+  that is 0.3 m/s low uses all of it. Open: why throw 51's vertical error is not learned away over 20 attempts
+  (it is the last throw before the pattern switch), and whether the fade can give that pair more room (offline).
+  The logged touchdown error of throw 54 in a021 is contaminated (its fit window runs into the contact). After the
+  hit the tracker carries a phantom: the estimate leaves its mocap point, is put into the left hand at the planned
+  catch and "thrown" as throw 59, while `frames_since_update` stays 0.
 - [ ] **Catch floor 0.10 blocked two inward corrections in the first six attempts** (cf010 a005: throw 17's catch
   wanted -94 mm in y, got 0, ball 109 mm from the hand; a003: throw 21's own catch wanted -72 mm, got 0, the throw
   then went 27 cm wide). Both while throws were still being learned (>8 cm errors 15-27 % in attempts 1-10, 0-3 %
