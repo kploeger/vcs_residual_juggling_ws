@@ -4036,6 +4036,10 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   (`s5b_vac1000k`): 6/6, the hand descends at 1.1-1.8 m/s at +17 and +21 mm, but the left arm's J4 reads
   119-150 % of the limit for 11-18 ms in EVERY attempt (61-76 Nm in the vacant phase after throw 101; 96-101 %
   without), so it is no fix.
+- [ ] **sym5c's one 6x of the ending is over J1 in the ROS sim** (2026-12-15): released at 0.14 it reads 102-105 %
+  for 10 ms (`ros_ball/sym5c_sel80_s1`, `_s2`, attempts 3-8, segment "5s, still in sync", left); sym5b released it
+  at 0.26 and read 94 % J1 but 109 % J4. `--bound r:101::0.20` instead of `::0.14` should sit in between; not
+  planned or run. Small next to (6x,4)*'s 114-116 %.
 - [ ] **Attempt 1 of the ROS sim catches throw 9 (opening cascade, left) at +1.8 / +3.9 mm rim clearance**
   (`ros_ball/sym5_sel80_s1`, `sym5o_sel80_s1`, `cup_approach.py --attempt 1`); from attempt 4 no catch of the
   routine is below +22 mm.
