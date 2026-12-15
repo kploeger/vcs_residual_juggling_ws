@@ -4014,7 +4014,8 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   checked, but throw 103 is the lowest rim clearance of every settled attempt (+23 to +25 mm). Candidates: a bound
   on the hand's vertical velocity at touchdown, or a warm start from the periodic catch.
 - [ ] **Attempt 1 of the ROS sim catches throw 9 (opening cascade, left) at +1.8 / +3.9 mm rim clearance**
-  (`ros_ball/sym5_sel80_s1`, `sym5o_sel80_s1`, `cup_approach.py --attempt 1`); +27 mm and more from attempt 4.
+  (`ros_ball/sym5_sel80_s1`, `sym5o_sel80_s1`, `cup_approach.py --attempt 1`); from attempt 4 no catch of the
+  routine is below +22 mm.
   The cascades keep the 50 ms pre-touchdown instant only (the 80 ms one made 250 Nm J1 spikes there, `sym_all80_s0`).
 - [ ] **Entry into (6x,4)* from (6x,4x) is still placed over ~6 throws**, and the fade to sync still shortens the
   left hand's vacant phase to 0.1925 s. The delayed-throw lead-in (`sequence.demo_sections(lead_in="delay")`) and
