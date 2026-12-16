@@ -4221,6 +4221,18 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   it was right only when the check happened to pass. Dirs `late*_<gate>` and `late*_<gate>_fix` are those
   two faults, labelled in the README there. NOT tested: 240 Hz and real latency (lab), more than 3 attempts
   per cell, lateness of a FIRST ball beyond 15 ms.
+  THIRD fault, from the review of those two (jrl a81b8ead, 22:40): the "measured?" decision is made on a copy
+  of the tracker state 33-40 ms old, and the tracker applies a past-stamped state reset on arrival, so a
+  first marker in the 40 ms before a re-seed was overwritten by the model. In `late*_fix2` it cost the ball
+  only at 130 ms (velocity-aligned; picked up, lost 10 ms later, 2 of 3); at 100 ms it held by timing (ball
+  0.22 m from the model at the next re-seed). Now a keep-alive of a live track is match-only and moves no
+  state (`keep_launcher_track`); the model is re-sent only when the juggler sees no live track. Sweep rerun
+  `late*_<gate>_keep`: same table as above (plan dt +56 / +71 / +87 ms, 3 of 3 each to 100 ms), zero
+  re-seeds after the seed in 33 attempts. The numbers above are `_fix2`; `_keep` is the code as it stands.
+  LEFT: at 130 ms with the velocity-aligned gate the ball is still lost at the keep-alive 0.40 s after the
+  release: it is 0.307 m from the model, beyond the tracker's `max_application_update_threshold` 0.30 m, so
+  the match-only update creates a NEW track on the model and takes the id. Not pursued: the catch pipeline
+  refuses >= 115 ms anyway. If the 0.100 s limit is ever raised, this gate is the next one.
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
   state-box clip below is real but not the reason** (correction 2026-12-16 20:10 to the entry below, which names
   the clip as the cause: that was a model of the track, and the ROS-sim A/B refuted it).
