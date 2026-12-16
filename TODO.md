@@ -4118,8 +4118,8 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   on a prediction in 11 of 24 attempts (6 right, 5 on the model) and open loop in 13. Launcher balls 1 and 2 are
   caught closed loop in 47 of 48 (prediction at plan time and a replan), but the replan 0.22 s before the catch
   has ~70 ms of measured track behind it for the right launcher. Fixed on tracker branch `state-stamp` (b765407,
-  unit test off by 0.300 m without it; needs a catkin build). Expected with it, NOT yet tested: a ball up to
-  ~65 ms late is within the 0.20 m gate at its first marker (56 ms x 2.9 m/s = 0.16 m). Beyond that the tracker
+  unit test off by 0.300 m without it; needs a catkin build). Margin with it: see "Where the real balls are"
+  below (4 cm for the late ball, and it rests on an unexplained 0.12 m). Beyond that the tracker
   already has the right tool, off so far: `association_timing_tolerance` with the VELOCITY_ALIGNED metric
   stretches the gate along the direction of travel only (`config/ball_tracker_config.yaml:33-42`, waiting for
   the sim A/B in `experiments/tracker_association_ab`). jrl `launcher-ball-track` 03392aff: the +0.5 s launcher
@@ -4130,10 +4130,17 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   1st) +71 ms (+68...+82). Height and delay cancel at the catch for a first ball (+3 / -8 ms, the plan
   delta_t medians), not for the quick second one (+53 ms). At the first marker (z 2.86 m) the model is +0.06 /
   +0.08 / -0.09 m from the ball (largest 0.16 m, the late ball): inside the 0.20 m gate for 71 of 71. Today's
-  clipped track is -0.24 / -0.22 / -0.39 m away: outside for 71 of 71; the left one is picked up early only
-  because an unrelated match-only id update (0.30 m gate) lands in time. So the 0.20 m gate is enough once the
-  clip is fixed, with 4 cm to spare for the late ball; faster reload (branch `fast-reload`) removes most of that
-  ball's delay. Calibrating the model (h 3.19 m, per-launcher delay) would put the seed within ~2 cm: not done,
+  clipped track would be -0.24 / -0.22 / -0.39 m away (a model of the clipped track, not a recording). The
+  recording says the same (`launcher_seed_track.py`): the track seeded at the release is never measured, 72 of
+  72; the id reaches a measured track only when an update moves it: right 1st ball 0.45 s after the release
+  (its own +0.5 s update, sent 50 ms early), left 0.23 s (the RIGHT ball's update re-seeds every other ball
+  with its model state, by then below 3.0 m and so unclipped, just before the left ball enters the mocap
+  volume: luck of the 0.22 s stagger). So the 0.20 m gate is enough once the clip is fixed, but with only 4 cm
+  to spare for the late ball, and that margin exists only because the balls start 0.12 m below the model:
+  on the model's 3.30 m a 71 ms late ball would sit at the gate. The 0.12 m is unexplained (my reading, not
+  checked: 3.30 m is an effective height tuned for the catch time with zero delay; 3.19 m + ~15 ms gives the
+  same touchdown). The "56 ms late" used so far is the lateness at the catch; the release is 71 ms late. Faster
+  reload (branch `fast-reload`) removes most of that ball's delay. Calibrating the model (h 3.19 m, per-launcher delay) would put the seed within ~2 cm: not done,
   it shifts planned catch times by a few ms (Kai). ROS sim cannot show any of this by default (its launcher
   drops on the model): jrl `launcher-ball-track` d9b79a5e adds `JRL_SIM_LAUNCHER_ERROR`.
 - [ ] **Splice replan moves the late launcher ball's catch 30 ms EARLY: 5 of 5 such attempts lose the ball outright**
@@ -4194,7 +4201,7 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   seed 1, 5 attempts, branch (with the tracker interface of `state-stamp`, the sim's tracker node unchanged) vs
   main's earlier run (`robot_20261215_failures/compare_runs.py`; `/retain/launcher_fw/jrl/data/ros_sim/sandbox/
   2026-12-14_5b_tricks/sym5d_sel80_cf010_s1` vs the same path under the primary checkout): catches with a
-  prediction 469 of 470 vs 406 of 407, applied replans 94.0 % vs 92.6 %, replan delta_t q05 / median / q95
+  prediction 469 of 470 vs 406 of 407, applied replans 94.0 vs 92.6 per 100 catches (several replans on one catch count each), replan delta_t q05 / median / q95
   -10.9 / -0.8 / +5.6 ms vs -11.9 / +0.1 / +6.8, throws reached 21 100 103 122 122 vs 10 24 122 122 122 (branch
   attempts 2 and 3 ended on a planning-deadline miss in the ending, the first run from a new checkout path;
   cause not checked). No rise in refusals. NOT tested: a late launcher ball in the ROS sim.
