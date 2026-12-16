@@ -4105,6 +4105,25 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   a warning before the first ball when a gap cannot be kept, and `tests/reload_profile_sweep.py` (step loss counted
   by homing). Open: flash both Unos, run the sweep empty and with balls, set the profile, then check the second
   right ball's arrival with `launcher_arrival.py`.
+- [ ] **Tracker clips every track at the DEFAULT state box (z <= 3.0 m), not the configured 4.1 m: launcher tracks
+  start 0.30 m below the ball** (found 2026-12-16; `optitrack-ball-tracker/include/optitrack_ball_tracker/
+  multi_ball_tracker.hpp:276`: the params constructor stores `state_box_*` after the delegated constructor has
+  already given each track's filter the default box, `detail/multi_ball_tracker_impl.hpp:120,136`). Evidence, robot
+  2026-12-15 `sym5d_sel80_cf010_s0` a014 / a018, all three launcher balls: the seeded track sits at z 3.30 until
+  the release stamp, then reads 3.00 and falls from there (2.89 at +0.15 s, model 3.19). Consequences
+  (`robot_20261215_failures/launcher_first_marker.py`, `launcher_closed_loop.py`, 24 attempts): the mocap first
+  sees a launcher ball at z 2.86 m, 0.47 s before its catch; the right launcher's first ball has its track 0.16 m
+  (worst 0.23 m) below the marker until the +0.5 s update moves the id, so it is measured only for the last
+  0.29 s (the left one happens to be picked up at 0.48 s); the second right ball, 56 ms late on top, is caught
+  on a prediction in 11 of 24 attempts (6 right, 5 on the model) and open loop in 13. Launcher balls 1 and 2 are
+  caught closed loop in 47 of 48 (prediction at plan time and a replan), but the replan 0.22 s before the catch
+  has ~70 ms of measured track behind it for the right launcher. Fixed on tracker branch `state-stamp` (b765407,
+  unit test off by 0.300 m without it; needs a catkin build). Expected with it, NOT yet tested: a ball up to
+  ~65 ms late is within the 0.20 m gate at its first marker (56 ms x 2.9 m/s = 0.16 m). Beyond that the tracker
+  already has the right tool, off so far: `association_timing_tolerance` with the VELOCITY_ALIGNED metric
+  stretches the gate along the direction of travel only (`config/ball_tracker_config.yaml:33-42`, waiting for
+  the sim A/B in `experiments/tracker_association_ab`). jrl `launcher-ball-track` 03392aff: the +0.5 s launcher
+  update no longer resets a track that is measured and on the fall line.
 - [ ] **Splice replan moves the late launcher ball's catch 30 ms EARLY: 5 of 5 such attempts lose the ball outright**
   (same data, `launcher_catch.py`). Throw 4 `catch_t_planned` 0.190 (nominal 0.220) in cf010 attempts 002, 007, 009,
   016, 017, with `replan_history[0].delta_t` -0.045..-0.0625 while the ball was +56..+82 ms LATE; the ball passes
