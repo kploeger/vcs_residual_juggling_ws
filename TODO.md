@@ -4134,9 +4134,28 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   since the release and the strength of the throw, not with the place. Launcher balls (dropped from rest):
   -9.5 falling to -8.75 at 6 m/s and x within 0.25 of 0 (`measured_gravity.py`: 9.24 +- 0.07 over the fall),
   i.e. air drag of a light ball (mass over drag about 40 m) and no swing.
-  NOT established: what swings. It fits something inside or on the ball settling after the throw (a filling
-  that moves in the shell, a marker centroid that turns with the ball); a camera-side cause would not be the
-  same for both hands. Kai knows the balls. Also not checked: other robot days, other ball sets.
+  (4) `flight_wobble.py` (added later the same evening): per flight the deviation from a parabola is a CIRCLE
+  in the x-z plane, i.e. the tracked point goes round the ball's centre of mass. Free parabola + one sinusoid
+  per flight: residual rms x / z from 3.4-5.0 / 4.5-5.3 mm to 1.1-1.7 / 0.7-1.7 mm (cascade, high) and from
+  2.4-2.7 / 1.4-1.7 to 0.3 / 0.5-0.6 mm (low); x-z circularity (+-1 = circle, 0 = line) median +0.91...+0.99,
+  same sense for both hands; amplitude the same in the first and the second half of the flight (10.9 / 9.9
+  mm), so nothing settles; radius about 10 mm (x and z) and 3 mm sideways, 8.5-9 rad/s (period 0.70-0.79 s).
+  With g fixed at 9.81 instead of a free parabola (`--fixed-g`): low throws fit to 0.5 mm rms with radius
+  14-18 mm at 6.5-7 rad/s, circularity +0.99; cascade 2 mm rms, 11 / 16 mm, 7 rad/s; high throws fit worse
+  (4 mm, drag over the longer flight). ROS sim: no wobble (amplitude 0.0-0.4 mm). Launcher drops: none.
+  So the ball leaves the hand turning about the sideways axis at about one turn per second and the point the
+  mocap tracks sits 10-17 mm from the centre of mass. NOT established which of the two is off the ball's
+  middle: the centre of mass (a filling that lies on one side) or the tracked point (uneven reflecting
+  surface). Kai knows the balls. It matters for what "on time" means: (1) is the arrival of the TRACKED point,
+  and at 3 m/s 10-17 mm are 3-5 ms.
+  (5) `prediction_correction_cv.py`: corrections learned on half of the attempts, tested on the other half,
+  predicted minus actual arrival 0.30 s before the catch, median and half width of q10..q90 [ms]:
+  ballistic -14.4 +-3.8 / -4.4 +-6.7 / +0.3 +-3.4 (0.66 / 0.88 / 1.0-1.1 s flights); minus the class's median
+  bias +0.1 +-3.9 / 0.0 +-6.6 / +0.2 +-3.6; with the class's measured acceleration over the time since the
+  release in place of -g +0.3 +-3.9 / +1.0 +-4.6 / +1.4 +-2.9; fitting the circle per flight (prior from the
+  class) +0.7 +-8.1 / -5.2 +-11.4 / -0.9 +-3.0, i.e. worse: 0.3-0.5 s of data do not pin a 0.7-1 s rotation.
+  At 0.22 s before the catch the same order: -11.3 +-2.9 / -2.3 +-5.4 / -0.3 +-3.5 ballistic, profile
+  +0.4 +-2.9 / +0.9 +-4.1 / +1.3 +-2.5.
   Consequence for throw 51 (corrects "the elbow runs out of torque" below: the torque is the symptom):
   `j4_per_throw.py`: its carry peaks at 87 % of the J4 limit in the direct sim (neighbours 82 %) and 108 % on
   the robot. `t51_chain_of_causes.py`: with the catch replanned 13-20 ms early in the fade's 0.4125 s segment
@@ -4145,10 +4164,10 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   0.21 rad and 5-6 rad/s, and the elbow is 3 rad/s slow at the release of 51 (good: 1.6). r(J4 peak over the
   whole carry, vz error of 51) = -0.86, r(J4 peak, desired acc peak) = +0.96, n = 11. The good attempts are
   those where throw 46 was +0.04...+0.07 m/s high, which cancels the early prediction.
-  Options, none built: (a) an arrival-time bias per flight class subtracted in the catch pipeline (medians
-  above; spread after that q10..q90 about +-4 ms); (b) a correction of the measured position as a function of
-  the time since the release, learned from recordings; (c) later data only (helps the replan stages, not the
-  plan of a 0.66 s flight); (d) find and remove the cause at the ball. A different tracker model (drag, more
+  Options, none built: (a) an arrival-time bias per flight class subtracted in the catch pipeline; (b) the
+  class's acceleration profile over the time since the release in the predictor (both in (5); (b) also narrows
+  the cascade); (c) later data only (helps the replan stages, not the plan of a 0.66 s flight); (d) at the
+  ball: a centred filling or an evenly reflecting surface, or less spin from the hand. A different tracker model (drag, more
   process noise) alone does not do it (2). The learner does not see the problem: its touchdown fit uses the
   descending part and reports these throws as on target.
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
