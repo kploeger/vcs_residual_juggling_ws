@@ -4127,7 +4127,21 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   throw 103 is the known weak catch, with and without). NOT tested: the robot (real mocap, 240 Hz), and a ball
   later than ~70 ms. Two earlier runs there are labelled invalid / same-condition (machine load; BASH_ENV
   dropped the overlay).
-  Open: (1) deploy = jrl branch + tracker branch (`state-stamp`, catkin build on Ball), Kai. (2) The catch
+  Time with a fresh measurement before the catch (`launcher_measured_timeline.py`, time summed from row
+  spacing, median per attempt, R1 / L / R2): 0.30 / 0.47 / 0.42 s without keep-alive (both trackers; R2 min
+  0.22), 0.47 / 0.47 / 0.42 s with (R2 min 0.41); continuous from the first marker to the catch in every case.
+  Robot 2026-12-15 (cf010, n = 22): 0.30 / 0.48 / 0.10 s, R2 with a hole from 0.25 to 0.05 s before the catch
+  (the 0.5 s reset of a measured track, fixed in 03392aff). The "share of the last 0.9 s with a fresh
+  measurement" that `launcher_closed_loop.py` prints is NOT comparable between runs: a dead track has no rows,
+  so the share is higher the longer the track was dead (70-74 % without vs 59 % with keep-alive; review
+  2026-12-16 read it as a loss, the timeline shows none).
+  Review notes, not acted on: with `application_id_switch_penalty: 0.0` an update whose own track is dead can
+  take ANY track within 0.30 m of the model (a juggled ball near its apex on the launcher's fall line); the
+  single 0.5 s update had the same exposure, the keep-alive adds up to four chances, only while the track is
+  dead. Not seen in the 12 keep-alive attempts (seeded track measured 34 of 36). Keep-alive spacing 0.1 s vs
+  0.125 s expiry in the sim leaves 25 ms for scheduling jitter (lab: 0.21 s). Every keep-alive appends to
+  `ball.expected_states` (plot overlay gets four more entries per launcher ball).
+  Open: (1) deploy = jrl branch (now 404c6196) + tracker branch (`state-stamp`, catkin build on Ball), Kai. (2) The catch
   update 50 ms before the nominal catch moves the id of the late ball (R2) to an unmeasured track at +0.70 s
   in 5 of 6 (with box fix + keep-alive): not looked at. (3) `_update_all_ball_tracks` re-seeds other launcher
   balls in flight with their model state on every launcher update; with a measured track that is the same
@@ -4257,18 +4271,24 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   "not the catch before it either".)
   Next to look at: the left arm's torques and tracking error at the release of throw 51 (the hand's path after
   that release is the first of the sync segment).
-  **Looked at, 2026-12-16: the elbow runs out of torque** (`robot_20261215_failures/t51_elbow_torque.py`,
+  **Looked at, 2026-12-16: the elbow torque command reaches or exceeds the limit** (wording per review: "runs
+  out of torque" would need the 1 kHz command or the driver's clip, neither checked; the recording is 100 Hz,
+  so peaks and times above the limit are lower bounds and "0 ms" means no 100 Hz sample above 50.47 Nm; the
+  11 attempts are one learning run, not independent) (`robot_20261215_failures/t51_elbow_torque.py`,
   `t51_hand_speed.py`; clips V64-V77). In the 0.26 s before the release of throw 51 the left J4 torque command
   peaks at 97-98 % of the limit (50.47 Nm) in the good attempts a013 / a020 (87 % in a008) and at 101-118 % in
-  the other eight, for 10-30 ms. Time above the limit vs vertical velocity error: r = -0.93, n = 11 (0 ms:
+  the other eight, for 10-30 ms (1-3 samples). Vertical velocity error vs the J4 peak: r = -0.86; vs the time
+  above the limit (quantised to 0 / 10 / 20 / 30 ms): r = -0.93; n = 11 (0 ms:
   -0.02...-0.07 m/s; 10 ms: -0.14, -0.21; 20 ms: -0.22...-0.33; 30 ms: -0.29, -0.44), a014 included. Desired
-  hand speed at the release is the same in all (5.0-5.3 m/s), measured 4.2-4.6 vs 4.9 (r = +0.89). The ball sits
+  hand speed at the release is the same in all (5.0-5.3 m/s), measured 4.2-4.7 in those eight vs 4.8-4.9 in
+  the three (r = +0.89). The ball sits
   in the cup the same way in good and bad attempts (`t51_clip_cup.py`). Throw 51 is the routine's highest J4
   peak (median 108 %; throws 101 and 72: 94 %; cascade throw 49: 70 %): in the plan it alone combines the fade's
   shortened segment (0.4125 s, like 45 / 47 / 49) with the full 6x release speed (5.35 m/s up, like 53 / 55 /
   57 at 0.44 s, 40-43 Nm). Not checked: that the driver clips at exactly 50.47 Nm; why the demand differs
   between attempts (candidate: the replan of the catch before it, r = +0.76 between its time shift and the
-  error, n = 10; the desired hand path dips to 461-525 mm before the catch in the worst five vs 568-609).
+  error, n = 10; lowest desired hand height before the catch vs the error r = +0.81, n = 11: 461-525 mm in five
+  of the six worst (a014: 575), 558-609 in the five best).
   To do: re-plan the fade so that no throw has both (e.g. finish the time shift one throw before the release
   speed reaches the 6x, or `--fade` over more throws), and report the J4 peak per THROW in the offline check
   of a chain (not checked: whether today's per-segment J1 / J4 numbers show the fade at this level).
