@@ -4124,6 +4124,18 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   stretches the gate along the direction of travel only (`config/ball_tracker_config.yaml:33-42`, waiting for
   the sim A/B in `experiments/tracker_association_ab`). jrl `launcher-ball-track` 03392aff: the +0.5 s launcher
   update no longer resets a track that is measured and on the fall line.
+  **Where the real balls are** (`launcher_model_offset.py`, fit z = h - g/2 (t - t_launch - d)^2 on raw markers,
+  rms 2.3 mm, 71 launcher balls): they start falling from h = 3.18-3.20 m, not the model's 3.30 m, and late:
+  right launcher 1st ball +21 ms (q05-q95 +14...+29), left +7 ms (+1...+15), right 2nd ball (0.44 s after the
+  1st) +71 ms (+68...+82). Height and delay cancel at the catch for a first ball (+3 / -8 ms, the plan
+  delta_t medians), not for the quick second one (+53 ms). At the first marker (z 2.86 m) the model is +0.06 /
+  +0.08 / -0.09 m from the ball (largest 0.16 m, the late ball): inside the 0.20 m gate for 71 of 71. Today's
+  clipped track is -0.24 / -0.22 / -0.39 m away: outside for 71 of 71; the left one is picked up early only
+  because an unrelated match-only id update (0.30 m gate) lands in time. So the 0.20 m gate is enough once the
+  clip is fixed, with 4 cm to spare for the late ball; faster reload (branch `fast-reload`) removes most of that
+  ball's delay. Calibrating the model (h 3.19 m, per-launcher delay) would put the seed within ~2 cm: not done,
+  it shifts planned catch times by a few ms (Kai). ROS sim cannot show any of this by default (its launcher
+  drops on the model): jrl `launcher-ball-track` d9b79a5e adds `JRL_SIM_LAUNCHER_ERROR`.
 - [ ] **Splice replan moves the late launcher ball's catch 30 ms EARLY: 5 of 5 such attempts lose the ball outright**
   (same data, `launcher_catch.py`). Throw 4 `catch_t_planned` 0.190 (nominal 0.220) in cf010 attempts 002, 007, 009,
   016, 017, with `replan_history[0].delta_t` -0.045..-0.0625 while the ball was +56..+82 ms LATE; the ball passes
