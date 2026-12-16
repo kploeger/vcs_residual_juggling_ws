@@ -4243,8 +4243,8 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   between attempts (candidate: the replan of the catch before it, r = +0.76 between its time shift and the
   error, n = 10; the desired hand path dips to 461-525 mm before the catch in the worst five vs 568-609).
   To do: re-plan the fade so that no throw has both (e.g. finish the time shift one throw before the release
-  speed reaches the 6x, or `--fade` over more throws), and add the J4 peak per throw to the offline check of a
-  chain, which reports J1 / J4 per segment but passed this.
+  speed reaches the 6x, or `--fade` over more throws), and report the J4 peak per THROW in the offline check
+  of a chain (not checked: whether today's per-segment J1 / J4 numbers show the fade at this level).
   The logged touchdown error of throw 54 in a021 is contaminated (its fit window runs into the contact). After the
   hit the tracker carries a phantom: the estimate leaves its mocap point, is put into the left hand at the planned
   catch and "thrown" as throw 59, while `frames_since_update` stays 0.
