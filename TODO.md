@@ -4142,19 +4142,35 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   the first 0.4-0.5 s after the release. Spread over flights (half of q10..q90) of the measured vertical
   acceleration: 1.4-1.5 m/s2 at 0.10-0.15 s, 0.4-0.6 m/s2 from 0.45 s on (forward: 0.7-1.0, then 0.3-0.45),
   with the median back on drag-only values. A steady rotation that produced the early +-1...2 m/s2 would
-  keep that amplitude, as a median or as spread; one below about 0.4 m/s2 (e.g. 5 mm at 9 rad/s) is not
-  excluded. The transient is in the forward-vertical plane (sideways +-0.3 m/s2), the same for both hands,
+  keep that amplitude, as a median or as spread. The late spread IS the noise floor of the method on real
+  markers: launcher drops, which were never thrown, spread 0.4-0.65 (vertical) and 0.5-0.6 m/s2 (forward)
+  (`arrival_truth_checks.py`), so nothing smaller can be seen either way. The transient is in the forward-vertical plane (sideways +-0.3 m/s2), the same for both hands,
   earlier and stronger for higher throws, and absent in launcher drops and in the ROS sim.
-  `transient_per_ball.py`: it does not differ between the five balls of an attempt beyond the throw-to-throw
-  scatter (vertical at 0.20-0.25 s: sd of the ball means 0.71 m/s2, 0.69 expected from scatter alone;
-  forward 0.46 against 0.36), so it is not one odd ball.
-  NOT established: the cause. Candidates: the ball's contents or shell settling after the push of the throw
-  (the tracked surface moves against the centre of mass until they are at rest again); the throwing arm
-  below the ball changing which cameras see it. A static error of the mocap over space does not fit (the
+  Its shape (`ball_above_hand.py`, which also has the window centred 0.05 s after the release): vertical
+  -11.1...-12.1 at 0.05 s, the weak phase above, then -10.0...-10.2: about one damped cycle, period roughly
+  0.45 s (high), 0.55 s (cascade), 0.65 s or more (low throws).
+  Same on another day and pattern: 5-ball cascade of 2026-09-17 (`experiment_data_vault.work/from_ball/
+  real_robot/error_propagation/std__c5__tune_s0`, 695 flights of 1.0-1.1 s): vertical -9.87, -8.76, -8.31,
+  -8.25, -8.78 at 0.10-0.30 s, then -10.35...-10.39 at 0.45-0.55 s; forward +1.64 falling to -1.00; spread over
+  flights 0.2-0.5 m/s2. So it is a fixed property of a throw, three months apart.
+  `transient_per_ball.py`: no difference between the five balls of an attempt above about 0.4 m/s2, which is
+  what 6 throws per ball can resolve (vertical at 0.20-0.25 s: sd of the ball means 0.71 m/s2, 0.69 expected
+  from scatter alone; forward 0.46 against 0.36, a small excess).
+  NOT established: the cause. Ruled out: the hand hiding part of the ball (`ball_above_hand.py`: the ball is
+  0.07-0.10 m above the hand 0.05 s after the release, 0.2-0.35 m at 0.10 s and 0.6-1.3 m when the transient
+  ends). Candidates: the ball's contents or shell settling after the push of the throw (the tracked surface
+  moves against the centre of mass until they are at rest again); the arm below the ball changing which
+  cameras see it. `t_release` in all of this is the PLANNED release time, the real one is not measured. A static error of the mocap over space does not fit (the
   cascade ball passes z = 1.29 m at -8.5 going up and at -10.0 coming down 0.13 m beside it, at the same
   speed). Kai knows the balls and the cameras. It matters for what "on time" means: (1) is the arrival of the
-  TRACKED point late in the flight, where the measured flight is ballistic again.
-  (5) `prediction_correction_cv.py`: corrections learned on half of the attempts, tested on the other half,
+  TRACKED point from a g = 9.81 fit of the last 0.25 s. `arrival_truth_checks.py`: a free parabola over the same
+  window moves it by +1.4 / -0.1 / +0.9 ms (0.66 / 0.88 / 1.0-1.1 s flights; the window's own g is 9.36 /
+  9.84 / 9.30), so every "predicted minus actual" here carries about 1.5 ms of method error, and with the
+  free fit the 0.66 s bias is larger, not smaller. Catch height: the catching throw's nominal catch z and the
+  source throw's release z are the same number in this routine (0.0 mm apart), so the scripts agree on it.
+  (5) `prediction_correction_cv.py`: corrections learned on half of the attempts, tested on the other half
+  (the corrected medians near 0 follow from learning against the same definition of arrival; what the test
+  shows is that the correction transfers between attempts, and the spread that is left),
   predicted minus actual arrival 0.30 s before the catch, median and half width of q10..q90 [ms]:
   ballistic -14.4 +-3.8 / -4.4 +-6.7 / +0.3 +-3.4 (0.66 / 0.88 / 1.0-1.1 s flights); minus the class's median
   bias +0.1 +-3.9 / 0.0 +-6.6 / +0.2 +-3.6; with the class's measured acceleration over the time since the
