@@ -4134,26 +4134,32 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   since the release and the strength of the throw, not with the place. Launcher balls (dropped from rest):
   -9.5 falling to -8.75 at 6 m/s and x within 0.25 of 0 (`measured_gravity.py`: 9.24 +- 0.07 over the fall),
   i.e. air drag of a light ball (mass over drag about 40 m) and no swing.
-  (4) `flight_wobble.py` (added later the same evening): per flight the deviation from a parabola is a CIRCLE
-  in the x-z plane, i.e. the tracked point goes round the ball's centre of mass. Free parabola + one sinusoid
-  per flight: residual rms x / z from 3.4-5.0 / 4.5-5.3 mm to 1.1-1.7 / 0.7-1.7 mm (cascade, high) and from
-  2.4-2.7 / 1.4-1.7 to 0.3 / 0.5-0.6 mm (low); x-z circularity (+-1 = circle, 0 = line) median +0.91...+0.99,
-  same sense for both hands; amplitude the same in the first and the second half of the flight (10.9 / 9.9
-  mm), so nothing settles; radius about 10 mm (x and z) and 3 mm sideways, 8.5-9 rad/s (period 0.70-0.79 s).
-  With g fixed at 9.81 instead of a free parabola (`--fixed-g`): low throws fit to 0.5 mm rms with radius
-  14-18 mm at 6.5-7 rad/s, circularity +0.99; cascade 2 mm rms, 11 / 16 mm, 7 rad/s; high throws fit worse
-  (4 mm, drag over the longer flight). ROS sim: no wobble (amplitude 0.0-0.4 mm). Launcher drops: none.
-  So the ball leaves the hand turning about the sideways axis at about one turn per second and the point the
-  mocap tracks sits 10-17 mm from the centre of mass. NOT established which of the two is off the ball's
-  middle: the centre of mass (a filling that lies on one side) or the tracked point (uneven reflecting
-  surface). Kai knows the balls. It matters for what "on time" means: (1) is the arrival of the TRACKED point,
-  and at 3 m/s 10-17 mm are 3-5 ms.
+  (4) WITHDRAWN the same evening (was: "the tracked point goes round the ball's centre of mass, radius 10-17
+  mm, one turn per second, constant over the flight", from `flight_wobble.py`, jrl 10a31156). The fit behind
+  it (a parabola plus one sinusoid per flight, period about the flight's length) is flexible enough to absorb
+  any smooth deviation; single flights with g fixed gave "radii" of 20-300 mm (`flight_wobble_plot.py`
+  --attempt 8). What holds, without a model (`local_acceleration_spread.py`): the deviation is a TRANSIENT of
+  the first 0.4-0.5 s after the release. Spread over flights (half of q10..q90) of the measured vertical
+  acceleration: 1.4-1.5 m/s2 at 0.10-0.15 s, 0.4-0.6 m/s2 from 0.45 s on (forward: 0.7-1.0, then 0.3-0.45),
+  with the median back on drag-only values. A steady rotation that produced the early +-1...2 m/s2 would
+  keep that amplitude, as a median or as spread; one below about 0.4 m/s2 (e.g. 5 mm at 9 rad/s) is not
+  excluded. The transient is in the forward-vertical plane (sideways +-0.3 m/s2), the same for both hands,
+  earlier and stronger for higher throws, and absent in launcher drops and in the ROS sim.
+  `transient_per_ball.py`: it does not differ between the five balls of an attempt beyond the throw-to-throw
+  scatter (vertical at 0.20-0.25 s: sd of the ball means 0.71 m/s2, 0.69 expected from scatter alone;
+  forward 0.46 against 0.36), so it is not one odd ball.
+  NOT established: the cause. Candidates: the ball's contents or shell settling after the push of the throw
+  (the tracked surface moves against the centre of mass until they are at rest again); the throwing arm
+  below the ball changing which cameras see it. A static error of the mocap over space does not fit (the
+  cascade ball passes z = 1.29 m at -8.5 going up and at -10.0 coming down 0.13 m beside it, at the same
+  speed). Kai knows the balls and the cameras. It matters for what "on time" means: (1) is the arrival of the
+  TRACKED point late in the flight, where the measured flight is ballistic again.
   (5) `prediction_correction_cv.py`: corrections learned on half of the attempts, tested on the other half,
   predicted minus actual arrival 0.30 s before the catch, median and half width of q10..q90 [ms]:
   ballistic -14.4 +-3.8 / -4.4 +-6.7 / +0.3 +-3.4 (0.66 / 0.88 / 1.0-1.1 s flights); minus the class's median
   bias +0.1 +-3.9 / 0.0 +-6.6 / +0.2 +-3.6; with the class's measured acceleration over the time since the
-  release in place of -g +0.3 +-3.9 / +1.0 +-4.6 / +1.4 +-2.9; fitting the circle per flight (prior from the
-  class) +0.7 +-8.1 / -5.2 +-11.4 / -0.9 +-3.0, i.e. worse: 0.3-0.5 s of data do not pin a 0.7-1 s rotation.
+  release in place of -g +0.3 +-3.9 / +1.0 +-4.6 / +1.4 +-2.9; a parabola plus a sinusoid per flight (prior from
+  the class; the model of the withdrawn (4)) +0.7 +-8.1 / -5.2 +-11.4 / -0.9 +-3.0, i.e. worse.
   At 0.22 s before the catch the same order: -11.3 +-2.9 / -2.3 +-5.4 / -0.3 +-3.5 ballistic, profile
   +0.4 +-2.9 / +0.9 +-4.1 / +1.3 +-2.5.
   Consequence for throw 51 (corrects "the elbow runs out of torque" below: the torque is the symptom):
@@ -4167,7 +4173,7 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   Options, none built: (a) an arrival-time bias per flight class subtracted in the catch pipeline; (b) the
   class's acceleration profile over the time since the release in the predictor (both in (5); (b) also narrows
   the cascade); (c) later data only (helps the replan stages, not the plan of a 0.66 s flight); (d) at the
-  ball: a centred filling or an evenly reflecting surface, or less spin from the hand. A different tracker model (drag, more
+  source, once (4) is understood. A different tracker model (drag, more
   process noise) alone does not do it (2). The learner does not see the problem: its touchdown fit uses the
   descending part and reports these throws as on target.
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
