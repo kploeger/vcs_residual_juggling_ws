@@ -4233,6 +4233,11 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   release: it is 0.307 m from the model, beyond the tracker's `max_application_update_threshold` 0.30 m, so
   the match-only update creates a NEW track on the model and takes the id. Not pursued: the catch pipeline
   refuses >= 115 ms anyway. If the 0.100 s limit is ever raised, this gate is the next one.
+  At the lab's frame rate (tracker at 250 Hz, expiry 0.20 s; `late{70,100}_euclid_250hz`, jrl 0ebcc756): the
+  same per-ball picture, measured 0.42 / 0.39 s, prediction used 3 of 3 each, no re-seed, no loss of markers.
+  One 100 ms attempt had no replan applied and ended at throw 7 (n = 1, not traced). Full suite on a81b8ead:
+  6896 passed. Still untested: real latency and marker dropout. Second review: the `dynamics_model` guard
+  cannot see the id steal with the shipped tracker config (new tracks above 0.6 m are CONSTANT_ACCELERATION).
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
   state-box clip below is real but not the reason** (correction 2026-12-16 20:10 to the entry below, which names
   the clip as the cause: that was a model of the track, and the ROS-sim A/B refuted it).
