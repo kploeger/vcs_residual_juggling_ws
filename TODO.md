@@ -4105,6 +4105,33 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   a warning before the first ball when a gap cannot be kept, and `tests/reload_profile_sweep.py` (step loss counted
   by homing). Open: flash both Unos, run the sweep empty and with balls, set the profile, then check the second
   right ball's arrival with `launcher_arrival.py`.
+- [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
+  state-box clip below is real but not the reason** (correction 2026-12-16 20:10 to the entry below, which names
+  the clip as the cause: that was a model of the track, and the ROS-sim A/B refuted it).
+  Mechanism: the tracker drops a track after `max_frames_without_update: 50` frames without a marker (0.125 s at
+  the sim's 400 Hz, 0.21 s at the lab's 240 Hz; robot a014: seeded track at frames_since_update 13 at the release
+  stamp, 50 at +0.16 s, then gone). The ball enters the mocap volume 0.27 s after the release (z 2.86 m).
+  ROS sim, sym5d seed 1, 6 attempts each, sim made like the lab (`JRL_SIM_LAUNCHER_ERROR="delay=0.015,
+  quick_extra=0.055,dz=-0.12"`, `OBT_SIM_MARKER_MAX_Z=2.86`), `/retain/launcher_fw/jrl/data/ros_sim/sandbox/
+  2026-12-16_launcher_track/` (README.txt there), tallies by `launcher_seed_track.py` / `launcher_closed_loop.py`:
+  | tracker / jrl | seeded track ever measured (R1 / L / R2) | first measured before the catch (R1 / L / R2) | catches 2-4: prediction at plan, replan applied |
+  | without box fix, no keep-alive | 0 / 0 / 3 of 6 | 0.29 / 0.47 / 0.42 s | 17 of 18, 15 of 18 |
+  | with box fix, no keep-alive | 0 / 0 / 6 of 6 | 0.29 / 0.47 / 0.42 s | 17 of 18, 13 of 18 |
+  | without box fix, keep-alive | 6 / 6 / 4 of 6 | 0.47 / 0.47 / 0.42 s | 18 of 18, 18 of 18 |
+  | with box fix, keep-alive | 6 / 6 / 6 of 6 | 0.47 / 0.47 / 0.42 s | 18 of 18, 18 of 18 |
+  (0.47 s = the first marker; R2 is 70 ms late, so 0.42 s is its first marker too.) Keep-alive = jrl
+  `launcher-ball-track` bd9463bf: the launcher model is re-sent every 0.1 s after the release while no marker
+  backs the track (`keep_launcher_track_alive`), and a measured track is not reset by the 0.5 s update.
+  Attempts (throws reached) 18 10 103 122 122 122 / 11 11 20 122 122 122 / 13 74 103 122 122 122 / 13 103 122
+  122 122 122: no visible effect on outcomes in the sim (early attempts are the learner; the deadline miss at
+  throw 103 is the known weak catch, with and without). NOT tested: the robot (real mocap, 240 Hz), and a ball
+  later than ~70 ms. Two earlier runs there are labelled invalid / same-condition (machine load; BASH_ENV
+  dropped the overlay).
+  Open: (1) deploy = jrl branch + tracker branch (`state-stamp`, catkin build on Ball), Kai. (2) The catch
+  update 50 ms before the nominal catch moves the id of the late ball (R2) to an unmeasured track at +0.70 s
+  in 5 of 6 (with box fix + keep-alive): not looked at. (3) `_update_all_ball_tracks` re-seeds other launcher
+  balls in flight with their model state on every launcher update; with a measured track that is the same
+  reset the 0.5 s update no longer does. Not changed.
 - [ ] **Tracker clips every track at the DEFAULT state box (z <= 3.0 m), not the configured 4.1 m: launcher tracks
   start 0.30 m below the ball** (found 2026-12-16; `optitrack-ball-tracker/include/optitrack_ball_tracker/
   multi_ball_tracker.hpp:276`: the params constructor stores `state_box_*` after the delegated constructor has
