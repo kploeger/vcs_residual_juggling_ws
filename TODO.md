@@ -4192,6 +4192,35 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   source, once (4) is understood. A different tracker model (drag, more
   process noise) alone does not do it (2). The learner does not see the problem: its touchdown fit uses the
   descending part and reports these throws as on target.
+- [ ] **How late may a launcher ball be? 100 ms with the 20 cm gate; beyond that the catch pipeline's own
+  0.100 s limit refuses it, so a wider tracker gate alone buys nothing** (2026-12-16 night, ROS sim, jrl
+  `launcher-ball-track` d50e6c3a + tracker `state-stamp`; `/retain/launcher_fw/run_late_sweep.sh`, data and
+  table in `/retain/launcher_fw/jrl/data/ros_sim/sandbox/2026-12-16_launcher_track/README.txt`, dirs
+  `late<ms>_<gate>_fix2`; sym5d seed 1, 3 attempts per cell, second ball of the right launcher made late,
+  released 0.12 m low as on the robot).
+  EUCLIDEAN 0.20 m (the config): 70 / 85 / 100 ms late: measured from the first marker to the catch (0.42 /
+  0.40 / 0.39 s), catch planned on the prediction 3 of 3 each (plan dt +56 / +72 / +86 ms). 115 / 130 ms:
+  no marker reaches the track until 45 ms before the catch, no usable prediction, ball dropped 6 of 6.
+  VELOCITY_ALIGNED (0.20 m across, association_timing_tolerance 0.10 s): the same up to 100 ms. At 115 ms the
+  ball IS measured from the first marker (0.37 s), and the catch pipeline rejects it: "predicted touchdown
+  +0.101 s from the planned catch (> 0.100 s) -- right place, wrong beat"; dropped 3 of 3. 130 ms: measured
+  in 1 of 3, rejected the same way.
+  In every case the APPLIED time shift of the catch is +10 ms (`catch_applied_dt`), whatever the prediction
+  says: the hand is at the catch on its beat and the ball comes into it late.
+  Arithmetic that matches the sweep (model minus ball at the first marker, ball released dz below the
+  model's 3.30 m): 4.905 * (0.52 * late + late^2) - dz. With dz = 0.12 m (robot as it is: fit height
+  3.18-3.20 m): 0.08 m at 70 ms, 0.18 m at 100 ms, 0.23 m at 115 ms. With the model's height CORRECTED and
+  the delay not: 0.20 m at 70 ms, i.e. the robot's second ball (71 ms late) would sit on the gate. So a
+  launcher calibration must correct height and delay together (3.19 m; +21 / +7 / +71 ms, TODO below), or
+  the gate goes to VELOCITY_ALIGNED first. Not done, Kai's call after the firmware test.
+  Two faults in the keep-alive of 404c6196 found by this sweep and fixed (3ae78c97, d50e6c3a): the re-seed
+  was decided 50 ms before it applied (a ball first seen in those 50 ms was put back on the model), and
+  "measured" compared the marker with the wall clock while the juggler's tracker state is 33-40 ms old
+  during planning (a ball with a marker in every frame read as unmeasured in about a third of the checks).
+  The second also weakened the 0.5 s-update fix of 67299a37..: reported on 2026-12-16 evening as working,
+  it was right only when the check happened to pass. Dirs `late*_<gate>` and `late*_<gate>_fix` are those
+  two faults, labelled in the README there. NOT tested: 240 Hz and real latency (lab), more than 3 attempts
+  per cell, lateness of a FIRST ball beyond 15 ms.
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
   state-box clip below is real but not the reason** (correction 2026-12-16 20:10 to the entry below, which names
   the clip as the cause: that was a model of the track, and the ROS-sim A/B refuted it).
