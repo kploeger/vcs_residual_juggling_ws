@@ -4230,6 +4230,21 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   "not the catch before it either".)
   Next to look at: the left arm's torques and tracking error at the release of throw 51 (the hand's path after
   that release is the first of the sync segment).
+  **Looked at, 2026-12-16: the elbow runs out of torque** (`robot_20261215_failures/t51_elbow_torque.py`,
+  `t51_hand_speed.py`; clips V64-V77). In the 0.26 s before the release of throw 51 the left J4 torque command
+  peaks at 97-98 % of the limit (50.47 Nm) in the good attempts a013 / a020 (87 % in a008) and at 101-118 % in
+  the other eight, for 10-30 ms. Time above the limit vs vertical velocity error: r = -0.93, n = 11 (0 ms:
+  -0.02...-0.07 m/s; 10 ms: -0.14, -0.21; 20 ms: -0.22...-0.33; 30 ms: -0.29, -0.44), a014 included. Desired
+  hand speed at the release is the same in all (5.0-5.3 m/s), measured 4.2-4.6 vs 4.9 (r = +0.89). The ball sits
+  in the cup the same way in good and bad attempts (`t51_clip_cup.py`). Throw 51 is the routine's highest J4
+  peak (median 108 %; throws 101 and 72: 94 %; cascade throw 49: 70 %): in the plan it alone combines the fade's
+  shortened segment (0.4125 s, like 45 / 47 / 49) with the full 6x release speed (5.35 m/s up, like 53 / 55 /
+  57 at 0.44 s, 40-43 Nm). Not checked: that the driver clips at exactly 50.47 Nm; why the demand differs
+  between attempts (candidate: the replan of the catch before it, r = +0.76 between its time shift and the
+  error, n = 10; the desired hand path dips to 461-525 mm before the catch in the worst five vs 568-609).
+  To do: re-plan the fade so that no throw has both (e.g. finish the time shift one throw before the release
+  speed reaches the 6x, or `--fade` over more throws), and add the J4 peak per throw to the offline check of a
+  chain, which reports J1 / J4 per segment but passed this.
   The logged touchdown error of throw 54 in a021 is contaminated (its fit window runs into the contact). After the
   hit the tracker carries a phantom: the estimate leaves its mocap point, is put into the left hand at the planned
   catch and "thrown" as throw 59, while `frames_since_update` stays 0.
