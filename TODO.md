@@ -4192,8 +4192,17 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   source, once (4) is understood. A different tracker model (drag, more
   process noise) alone does not do it (2). The learner does not see the problem: its touchdown fit uses the
   descending part and reports these throws as on target.
-- [ ] **How late may a launcher ball be? 100 ms with the 20 cm gate; beyond that the catch pipeline's own
-  0.100 s limit refuses it, so a wider tracker gate alone buys nothing** (2026-12-16 night, ROS sim, jrl
+- [ ] **How late may a launcher ball be? CAUGHT AND THROWN PROPERLY up to 85 ms, not at 100 ms; TRACKED and
+  predicted up to 100 ms with the 20 cm gate; from 115 ms the catch pipeline's own 0.100 s limit refuses it.
+  A wider tracker gate alone buys nothing** (CORRECTED 23:25: this headline said "100 ms" on the strength
+  of "catch planned on the prediction 3 of 3". Model-free: apex of the throw made with the late ball, from
+  raw markers, against the on-time throws of the same attempt: 70 ms 1.40-1.50 m as the others, 9 of 9;
+  85 ms as the others within 0.06 m, 6 of 6; 100 ms 0.58-1.03 m instead of 1.5 m or no flight, 9 of 9;
+  115 ms no flight, 6 of 6. Log: "Throw 4 measurement not used" 3 of 3 in every 100 ms cell, 0 of 3 at 70
+  and 85. Cause at 100 ms is the fixed hand timing (applied shift +10 ms by design), not the tracking: the
+  hand has left the catch point when the ball arrives. Two 100 ms attempts still reached 122 throws, which
+  hid it in the attempt outcome. Read every "3 of 3" below as tracked-and-predicted, not caught.)
+  (2026-12-16 night, ROS sim, jrl
   `launcher-ball-track` d50e6c3a + tracker `state-stamp`; `/retain/launcher_fw/run_late_sweep.sh`, data and
   table in `/retain/launcher_fw/jrl/data/ros_sim/sandbox/2026-12-16_launcher_track/README.txt`, dirs
   `late<ms>_<gate>_fix2`; sym5d seed 1, 3 attempts per cell, second ball of the right launcher made late,
