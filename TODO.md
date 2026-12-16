@@ -4105,6 +4105,52 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   a warning before the first ball when a gap cannot be kept, and `tests/reload_profile_sweep.py` (step loss counted
   by homing). Open: flash both Unos, run the sweep empty and with balls, set the profile, then check the second
   right ball's arrival with `launcher_arrival.py`.
+- [ ] **The catch planner predicts ON-TIME balls 5-13 ms early on the robot: for ~0.5 s after a release the
+  measured ball does not fly a parabola** (2026-12-16, robot run `/retain/sync_siteswap/runs/real_ball/
+  sym5d_sel80_cf010_s0`, 22 attempts; scripts in jrl `experiments/sandbox/2026-12-14_5b_tricks/
+  robot_20261215_failures/`, run in rwam as `python <script> RUN_DIR/run`; every script returns 0 / 9.81 on a
+  ROS-sim run, `.../2026-12-16_launcher_track/new_tracker_keepalive`).
+  Measured: (1) `catch_arrival_actual.py`: balls come down through the nominal catch height within 1 ms of the
+  nominal time (median +0.1 / +0.7 ms left / right catches, throws 43-61; local fit of the raw markers of the
+  last 0.25 s). The catch pipeline's shift at plan time minus that: -13.4 ms (q25..q75 -15.5..-11.8) for the
+  left hand's catches there (balls from the right hand's 0.66 s throws), -1.3 ms for the right hand's (1.05 s
+  throws); cascade part (throws 8-42, 0.88 s): -7.7 / -4.9 ms; throws 62-120: -10.7 / -3.8 ms. Direct sim:
+  +0.4 / +0.3 ms. So the left hand catches 12-20 ms early in the half shower, fade and sync, every throw
+  (`catch_shift_offset.py`: shift at zero velocity error of the incoming throw -12...-15 ms for every odd
+  catch 43-61, 0 for the even ones).
+  (2) `predictor_compare.py`: a plain ballistic least-squares fit (g 9.81, no drag) of the raw markers from
+  0.10 s after the release to 0.30 s before the catch gives the same -14.4 / -4.2 / +0.3 ms for 0.66 / 0.88 /
+  1.0-1.1 s flights, so the tracker's filter (no drag, acceleration noise 0.01 m/s2) is doing what its model
+  says. Quadratic drag (mass over drag 35 or 20 m) changes that by 1-5 ms and does not fix it; another g fixes
+  one flight length and breaks the others (9.30: -0.1 / +12.6 / +19.0 ms), so NOT a uniform vertical scale of
+  the mocap. Only the last 0.15 s of data: -11.8 / +2.6 / -2.9 ms at 0.30 s, -6.1 / +1.1 / -2.3 ms at 0.22 s
+  before the catch.
+  (3) `local_acceleration.py` (+ `_plot.py`, figure `/retain/robot_1214/figs/ball_acceleration_after_release
+  .png`): measured acceleration from local fits of the raw markers, median over 250-450 throws per class.
+  Vertical: -10.4...-10.5 at 0.10 s after the release, up to -8.0 (high throws, at 0.20 s) / -8.6 (cascade,
+  0.25 s) / -9.0 (low, 0.35 s), then -10.0...-10.2 around 0.45-0.6 s, then -9.1...-9.8. Forward (x): +0.6...
+  +2.3 at 0.10 s, -0.3...-1.0 at 0.3-0.5 s, back to 0. Same for left- and right-hand throws; the cascade's
+  ball passes z = 1.29 m at -8.5 going up and -10.0 coming down 0.13 m beside it, so it goes with the time
+  since the release and the strength of the throw, not with the place. Launcher balls (dropped from rest):
+  -9.5 falling to -8.75 at 6 m/s and x within 0.25 of 0 (`measured_gravity.py`: 9.24 +- 0.07 over the fall),
+  i.e. air drag of a light ball (mass over drag about 40 m) and no swing.
+  NOT established: what swings. It fits something inside or on the ball settling after the throw (a filling
+  that moves in the shell, a marker centroid that turns with the ball); a camera-side cause would not be the
+  same for both hands. Kai knows the balls. Also not checked: other robot days, other ball sets.
+  Consequence for throw 51 (corrects "the elbow runs out of torque" below: the torque is the symptom):
+  `j4_per_throw.py`: its carry peaks at 87 % of the J4 limit in the direct sim (neighbours 82 %) and 108 % on
+  the robot. `t51_chain_of_causes.py`: with the catch replanned 13-20 ms early in the fade's 0.4125 s segment
+  the desired elbow motion brakes at -450...-500 rad/s2 right after the release of throw 49 (good attempts and
+  the one without a replan: -350...-360), torque command up to -95 Nm (190 % of 50.47), tracking error 0.15-
+  0.21 rad and 5-6 rad/s, and the elbow is 3 rad/s slow at the release of 51 (good: 1.6). r(J4 peak over the
+  whole carry, vz error of 51) = -0.86, r(J4 peak, desired acc peak) = +0.96, n = 11. The good attempts are
+  those where throw 46 was +0.04...+0.07 m/s high, which cancels the early prediction.
+  Options, none built: (a) an arrival-time bias per flight class subtracted in the catch pipeline (medians
+  above; spread after that q10..q90 about +-4 ms); (b) a correction of the measured position as a function of
+  the time since the release, learned from recordings; (c) later data only (helps the replan stages, not the
+  plan of a 0.66 s flight); (d) find and remove the cause at the ball. A different tracker model (drag, more
+  process noise) alone does not do it (2). The learner does not see the problem: its touchdown fit uses the
+  descending part and reports these throws as on target.
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
   state-box clip below is real but not the reason** (correction 2026-12-16 20:10 to the entry below, which names
   the clip as the cause: that was a model of the track, and the ROS-sim A/B refuted it).
