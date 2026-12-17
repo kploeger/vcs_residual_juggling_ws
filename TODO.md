@@ -584,6 +584,26 @@ code and the data* that would otherwise be lost between sessions.
 
 ### Closed-loop catching
 
+- **The catch prediction is early on short flights, and the time adaptation turns that into a +11 ms bias
+  (robot 2026-12-15, sym5d, 1121 caught catches).** Prediction minus actual arrival: -10..-14 ms on 0.66-0.83 s
+  flights, -4..-6 at 0.88 s, -1..-3 at 1.0-1.1 s (Sep cascade: none). Adaptation as run on the 0.66 s catches:
+  sd 6-9 -> 3-4 ms but median +10..+11 ms, mean |e| 4.5-6.4 -> 10.4-11.4 ms, cup ~1 cm low at arrival.
+  A per-flight-time median correction (2-fold CV over attempts) gives mean |e| 2.1 ms over all catches,
+  better than adaptation off (4.8) or on (5.8). Not built: the place is where the predicted t_catch is formed in
+  catch_pipeline._adapted_targets_from_prediction (~1660). No per-throw time clamp exists (CatchBoundOverride
+  is position only), and chain labels are not heights, so any per-class rule needs the planned flight time.
+  Evidence: /retain/robot_1214/analysis/catch_spread/ (tables.txt, counterfactual.txt,
+  catch_spread_policies.png). Table recomputed from rows_sym5d.npz; extraction not redone independently.
+- **Throw 51 (sym5d) has two reference modes, carried by the warm-start seed.** Dip mode in attempts 11, 15,
+  19, 21, 22: J1 q_des at t0+0.10 s 0.140-0.210 rad vs 0.058-0.099 direct, max |tau_cmd4| before the catch
+  84-100 vs 57-78 Nm (checked from arm_left). Agent's reconstruction (not re-verified): the mode is fixed by
+  the stage-1 plan, first triggered by a -20 ms catch query seeded from a direct solution, then inherited
+  through exact warm-start seeds; dip solves end Solved_To_Acceptable with post_takeoff_cone_2 multiplier
+  2-3.5e6 (direct 0.6-1.1e6). The learner's opening_catch_dt separates the modes by 0.7 bandwidth and puts
+  63-82 % weight on direct rows. Options: cap early time shift ~10 ms, gate the solution cache at
+  max multiplier ~1.5e6, a J1 torque term; offline probe (dt sweep both directions on the @0.412 NLP) would
+  tell local minima from a fold. Evidence: /retain/robot_1214/analysis/t51_modes/.
+
 - **FIXED 2026-09-12 21:00 (juggling: seating bound 10.0 at knots 12-25 for every catch-and-throw, settings_20260909.yaml; lab PC 7/8, was 4/8).** Was: the 5-ball drop-in catch (the `ix` slot, throw 80 of the 96-throw chain)
   bounces and the throw off it comes out short. Lab PC, pinned Release,
   rviz on, lead 0.040 / window 0.015 / replan 0.025
