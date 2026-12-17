@@ -4267,6 +4267,13 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   One 100 ms attempt had no replan applied and ended at throw 7 (n = 1, not traced). Full suite on a81b8ead:
   6896 passed. Still untested: real latency and marker dropout. Second review: the `dynamics_model` guard
   cannot see the id steal with the shipped tracker config (new tracks above 0.6 m are CONSTANT_ACCELERATION).
+  2026-12-17 13:15 (Kai 12:27: hold field instead of re-sending): optitrack-ball-tracker `track-timeout` 734a1ae
+  (expiry by time, max_time_without_update 0.21 s = 50 frames at the robot's 239.5 Hz; ApplicationUpdate
+  hold_without_markers, MESSAGE MD5 CHANGES) + jrl `launcher-ball-track` 7ff6a42b (seed holds 0.6 s, no keep-alives
+  when the tracker has the field). ROS sim, same cells: identical per-ball result (prediction used 3/3, first
+  measured 0.47/0.42/0.40/0.39 s before the catch at 15/70/85/100 ms, throw spoiled only at 100 ms) with nothing
+  re-sent. Data README `*_hold`. Not merged, not on Ball: the md5 change needs every ApplicationUpdate user rebuilt
+  (driver plugin, tracker node, jrl's Python msgs) together.
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
   state-box clip below is real but not the reason** (correction 2026-12-16 20:10 to the entry below, which names
   the clip as the cause: that was a model of the track, and the ROS-sim A/B refuted it).
