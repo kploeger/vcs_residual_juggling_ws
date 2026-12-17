@@ -4212,6 +4212,14 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   source, once (4) is understood. A different tracker model (drag, more
   process noise) alone does not do it (2). The learner does not see the problem: its touchdown fit uses the
   descending part and reports these throws as on target.
+  2026-12-17: (a) BUILT, jrl `catch-timing` c4f5b506 (catch_adaptation.time_bias_correction, cfg
+  `configs/catch_time_bias_correction.yaml`): hierarchical shrinkage per flight time / throw, learned attempt to
+  attempt from the tracker's raw markers. Replay on sym5d_sel80_cf010_s0 (`catch_spread/runtime_module_replay.py`):
+  mean |e| first plan 7.09 -> 2.07 ms, replan 5.32 -> 1.62 ms. Plus a 10 ms early cap for incoming flights
+  <= 0.80 s (`catch_time_cap_short_flights.yaml`, new selector incoming_flight_max) and an online-only
+  warm-start cache gate at 1.5e6 (jrl + juggle_planning `cache-online-gate` b2f5ce41 / 2bbd211, cfg
+  `solution_cache_online_gate_15e5.yaml`). NOT shown yet: that any of them removes the dip mode of throw 51
+  (needs a ROS-sim or robot run with the stack; the gate data only show the dip solves would not be cached).
 - [ ] **How late may a launcher ball be? CAUGHT AND THROWN PROPERLY up to 85 ms, not at 100 ms; TRACKED and
   predicted up to 100 ms with the 20 cm gate; from 115 ms the catch pipeline's own 0.100 s limit refuses it.
   A wider tracker gate alone buys nothing** (CORRECTED 23:25: this headline said "100 ms" on the strength
