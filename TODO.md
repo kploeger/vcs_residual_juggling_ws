@@ -603,6 +603,11 @@ code and the data* that would otherwise be lost between sessions.
   63-82 % weight on direct rows. Options: cap early time shift ~10 ms, gate the solution cache at
   max multiplier ~1.5e6, a J1 torque term; offline probe (dt sweep both directions on the @0.412 NLP) would
   tell local minima from a fold. Evidence: /retain/robot_1214/analysis/t51_modes/.
+  2026-12-17 CORRECTION: it is a FOLD-free smooth response, not two modes, and the seed does not carry it.
+  Offline re-solve of all 622 left catch-and-throw solves of the run (/retain/catch_timing/t51_replay/README.md)
+  reproduces the 5 high-torque plans; with the cache gate the seeds change and every plan is the same; a catch
+  shift sweep gives J4 peak 67 % (+10 ms), 86 % (-10), 113 % (-20), ~220 % (-30). The "modes" are two
+  clusters of the catch shift (-3..-4 vs -14..-20 ms).
 
 - **FIXED 2026-09-12 21:00 (juggling: seating bound 10.0 at knots 12-25 for every catch-and-throw, settings_20260909.yaml; lab PC 7/8, was 4/8).** Was: the 5-ball drop-in catch (the `ix` slot, throw 80 of the 96-throw chain)
   bounces and the throw off it comes out short. Lab PC, pinned Release,
@@ -4220,6 +4225,9 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   warm-start cache gate at 1.5e6 (jrl + juggle_planning `cache-online-gate` b2f5ce41 / 2bbd211, cfg
   `solution_cache_online_gate_15e5.yaml`). NOT shown yet: that any of them removes the dip mode of throw 51
   (needs a ROS-sim or robot run with the stack; the gate data only show the dip solves would not be cached).
+  2026-12-17 later: shown OFFLINE (/retain/catch_timing/t51_replay): J4 peak of 51 over 11 attempts 73-118 %
+  as on the robot; cap 73-99 %; bias correction 64-82 % plus one 422 % plan (attempt 8: few data, -24 ms; the
+  safety guard passed it); bias + cap 64-99 % (median 85 -> 72 %). The cache gate changes nothing for 51.
 - [ ] **How late may a launcher ball be? CAUGHT AND THROWN PROPERLY up to 85 ms, not at 100 ms; TRACKED and
   predicted up to 100 ms with the 20 cm gate; from 115 ms the catch pipeline's own 0.100 s limit refuses it.
   A wider tracker gate alone buys nothing** (CORRECTED 23:25: this headline said "100 ms" on the strength
