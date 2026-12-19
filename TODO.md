@@ -4484,3 +4484,23 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   wanted -94 mm in y, got 0, ball 109 mm from the hand; a003: throw 21's own catch wanted -72 mm, got 0, the throw
   then went 27 cm wide). Both while throws were still being learned (>8 cm errors 15-27 % in attempts 1-10, 0-3 %
   after, 10-12 % in the two sync-star segments). Not a reason to loosen it by itself; note when judging 005 vs 010.
+
+- [pattern-zoo transitions] Junction placement uses a uniform inner_y 0.12
+  (jrl pattern-zoo experiments/sandbox/2026-12-18_pattern_zoo/transitions.py:839) and ignores a block's own release
+  bounds; wimpy4 keeps crossing releases at |y| >= 0.15, so re-placed releases clip the cups (44x -> wimpy4 8 mm,
+  T4s notes/T4s.md, /retain/pattern_zoo/transitions/records.jsonl). Take inner_y from the blocks' bounds or add --inner-y.
+
+- [ ] (2026-12-19, Kai) Elbow LOWER limit not unified: catch_and_throw q4 >= 0.8, first_throw / catch_and_stop (from-rest kinds) q4 >= 0.7; ~3400 first throws / throws after a hold in 300 zoo runs go to q4 0.695 (V2_6A, jrl 277128e2, pinned by tests/test_pattern_zoo_run_stack.py). Once the v2 pattern sequence is settled: run the whole sequence with everything at 0.7 and everything at 0.8 and compare (peaks, COST4, S/F, held-2 / from-rest torques) before picking one shared value.
+
+- [ ] (2026-12-19, V2_core, verified) wam_driver hw_interface-inl.hpp:193-195 calls util::clip() on jointPosCmd / jointVelCmd / jointTorqueOut and discards the return (util/math.hpp:15 returns by value): all three clips are no-ops. Torque is still clipped by SafetyLimitsSystem (safety_limits-inl.hpp:87-111, motor space 3.0/1.07 Nm, silent + ROS_WARN), but the pos/vel clips are dead. The conf's joint_limits torque_abs 60/60/45/30 is never read (constructor safety_limits-inl.hpp:38-51). Generic package (wam_core): warn Kai before changing. Joint-space equivalent of the motor clip: |tau1|<=117.8, |tau4|<=50.5, |tau2|/158.4+|tau3|/94.3<=1 (wam4.conf:9-12 j2mp, inv(j2mp)^T, libbarrett convention not double-checked).
+- [ ] (2026-12-19, V2_core) Robot sym5d 2026-12-15: 13 of 60 attempt-end catch_and_stop INITIAL plans brake J4 13-22 ms after the previous release at up to 274 % of the motor limit (ddq_des4 to -1179 rad/s^2), 9 of 13 left arm after i5_p5_o5. Went to the real arm, clipped by the driver. notes: /retain/pattern_zoo/transitions/notes/V2_core.md.
+
+- [ ] (2026-12-19, main) context_overrides is a LIST that a cfg file REPLACES, so every config that adds one rule restates the whole stack list: adding the symmetric prev-4x sep row (jrl f959e121) touched 48+ files (zoo configs4a/5/64x/67 fours*.yaml copies, sync_siteswap pretouchdown*/demo, 5b_tricks, robot_session in3). Every copy is a place a future rule change can be missed. Proper fix: append/keyed-merge semantics for context_overrides (e.g. rows with a `name:` merged by name, `remove:` to drop), then collapse the copies to deltas. Kai's rule: as few constraint rules as possible, proper fixes over patches.
+
+## Retension the WAM between attempts without stopping the ROS stack (Kai 2026-12-19 20:00, not first priority)
+Learning the whole v2 sequence on the robot means many attempts per session; cables lose tension over a long run.
+Kai: "We may also need a way to retension the robot while the experiment is running between attempts, without
+stopping the ros stack." Today autotension is a separate tool run with the stack down. Needs: find how autotension
+talks to the pucks (wam_core / barrett tools) and whether the driver can hand the bus over (or run the tension
+routine itself) while idle between attempts. Design only until Kai OKs; never run robot tools to check
+(memory never-execute-robot-tools-to-check). Evidence: BRIEF_V2.md Kai 20:00.
