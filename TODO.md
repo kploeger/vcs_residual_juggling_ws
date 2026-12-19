@@ -4514,3 +4514,5 @@ stopping the ros stack." Today autotension is a separate tool run with the stack
 talks to the pucks (wam_core / barrett tools) and whether the driver can hand the bus over (or run the tension
 routine itself) while idle between attempts. Design only until Kai OKs; never run robot tools to check
 (memory never-execute-robot-tools-to-check). Evidence: BRIEF_V2.md Kai 20:00.
+
+- **Flaky under load: `tests/patterns/test_proposer_process.py::test_a_hung_child_is_timed_out_and_restarted`** (2026-12-20 00:10). Fails with `n_restarts == 2` (expected 1) when Thales is loaded (load avg ~16): on main 75660251 the file went 1 pass / 1 fail in two runs, on rw4b-flight-angle 081c9fb6 2 fails (the branch does not touch the proposer). Full suite on 081c9fb6's parent d66de1c1: 1 failed (this), 6908 passed. Likely the restart timeout fires a second time when the restarted child is slow to come up under load; make the test tolerate >= 1 restart or give the restarted child a longer grace.
