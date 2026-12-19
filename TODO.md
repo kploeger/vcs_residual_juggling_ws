@@ -584,6 +584,16 @@ code and the data* that would otherwise be lost between sessions.
 
 ### Closed-loop catching
 
+- **Deadline guard re-uses PRE-LEARNING trajectories open loop once slow solves raise its p90 (ROS sim
+  2026-12-19, ROBOT_SEL wimpy6).** Attempt-1 throws 24-36 cm off in the ROS sim (direct sim 2-5 cm) -> stage-0
+  replans of 16-18 cm hit online max_iter 30 (40-70 ms vs ~36-40 ms slack at planning_lead 0.05) -> deadline
+  misses at throws 6-9; in attempts 2+ the guard (jugglers/throw_scheduler.py ~1690, p90 of those solves: needed
+  65 ms) re-used the previous trajectories for throws 2-5 (trajectory_reused True, executed velocity_offset 0,
+  learner commanding ~0.27 m/s), so the same miss repeated every attempt (A direct ....., 5-7 open-loop throws).
+  planning_lead 0.08 (ROS-sim test only): A direct .SSSS, B hole ..SSS, 0 misses, 0 open loop. Decision for Kai:
+  lead on the robot, and whether the guard should re-use a trajectory without the learner's current offset.
+  Evidence: /retain/pattern_zoo/transitions/notes/ROBOT_SEL.md (ROS sections), runs
+  /retain/pattern_zoo/transitions/work/ROBOT_SEL_ros/{timed,lead080}/, throw_err.py in ROBOT_SEL_tools/.
 - **The catch prediction is early on short flights, and the time adaptation turns that into a +11 ms bias
   (robot 2026-12-15, sym5d, 1121 caught catches).** Prediction minus actual arrival: -10..-14 ms on 0.66-0.83 s
   flights, -4..-6 at 0.88 s, -1..-3 at 1.0-1.1 s (Sep cascade: none). Adaptation as run on the 0.66 s catches:
