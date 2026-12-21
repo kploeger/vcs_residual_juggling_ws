@@ -685,6 +685,15 @@ code and the data* that would otherwise be lost between sessions.
 
 ### Safety
 
+- [ ] **The trajectory safety guard passes a plan at 4.2x the J4 torque limit** (2026-12-21, TLL_planner_eval,
+  from the branch review). Offline replay of the 12-15 sym5d robot run on jrl branch catch-timing (c7b1e267),
+  variant "bias correction" alone: attempt 8, throw 51, the solve converged (Solve_Succeeded) to a plan with J1
+  0.80 rad at 0.10 s and 4.2x (422 %) the J4 limit, and `trajectory_safety_ok` was True
+  (`/retain/catch_timing/t51_replay/README.md:38-41`). The guard evidently does not check torque (or not
+  against the limit). Not robot-relevant today (catch-timing never ran there, and its cap prevents that plan),
+  but any other path to such a solve would execute it. Check what `trajectory_safety_ok` tests and add a
+  torque-limit check with a margin.
+
 - [ ] **Pre-build every per-tempo NLP variant at load.**
   `_assert_safety_references_present()` (`jugglers/cascade_juggler.py:1102`)
   runs ONCE at construction and can only see keys that exist then. Per-tempo
