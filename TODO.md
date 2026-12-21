@@ -698,6 +698,27 @@ code and the data* that would otherwise be lost between sessions.
 
 ### Instrumentation
 
+- [ ] **A viewer-on robot_sel direct sim segfaults at teardown (exit 139) AFTER "EXPERIMENT COMPLETE".**
+  (2026-12-20, ENTRY_RUNNER for main.) `robot_sel.sh A -t sim -a 5 -s 0` (k25, robot-sel 8e5b49a6, viewer on: the
+  sim's default, "Viewer pacing ... achieved 0.01x" in the log) printed "Success rate: 5/5", then
+  `common.sh: line 88: ... Segmentation fault ... timeout: the monitored command dumped core`, exit 139.
+  Log: /retain/pattern_zoo/transitions/work/ROBOT_SEL_K25_A.log:2602-2618, run log
+  /retain/pattern_zoo/jrl_robot_sel/data/sim/sandbox/2026-12-19_robot_sel/A_hole_s0/log.txt.
+  Results were complete: run/meta.json completed true, n_accepted 5, attempts/001-005 .pkl/.npz/_learners.pkl all
+  written (12:53). The crash comes where a clean run prints the atexit "[solver-backend] solves routed" summary
+  (compare the viewer-off walk run, /retain/random_walk/online_robot_session_walk4b_h5_a20_k25_sim_1220_1051_s0/
+  log.txt: exit 0), so it is teardown, most likely the viewer's GL context at exit. New or old: no other viewer-on
+  sim log exists under /retain/pattern_zoo/*/data/sim to compare (grep "Viewer pacing": only A_hole_s0 and
+  C_hole_s0, both today). C_hole_s0 (same commit, viewer on, same time) went 5/5 and exited 0: not deterministic
+  with the viewer. To check: one viewer-on A attempt on the pre-k25 robot-sel commit, one viewer-off on
+  8e5b49a6. Kai's manual runs open the viewer by default, so he may see this at the robot (harmless to the data
+  so far, but a nonzero exit stops a `&&` chain). Not fixed.
+  -> 13:25: viewer-OFF A, 1 attempt, robot-sel 8b0c6003 (k25): 1/1, EXPERIMENT COMPLETE, exit 0
+  (/retain/pattern_zoo/claude_scratch/teardown/jrl_robot_sel/A_hole_s0/log.txt). One clean run, so it does not
+  rule out a rare crash without the viewer. The pre-k25 (2dc59bcc) viewer-ON control did NOT run: the worktree
+  first lacked robot_description, then Thales stayed under the 14 GB launch gate until 15:26. Left undone; script
+  claude_scratch/teardown_prek25.sh (worktree /retain/pattern_zoo/jrl_rs_prek25, symlink now in place).
+
 - [ ] **Runner seed dirs do not record the code commit they ran.** (2026-11-28, opening-catch
   session.) `meta.json` / `args.json` / `config.json` of a learn_40__siteswap run have no git
   sha or dirty flag (checked `/retain/opencatch_sim/ab12/knn_boxed/seed00/*.json`). Runs from
@@ -4514,3 +4535,45 @@ stopping the ros stack." Today autotension is a separate tool run with the stack
 talks to the pucks (wam_core / barrett tools) and whether the driver can hand the bus over (or run the tension
 routine itself) while idle between attempts. Design only until Kai OKs; never run robot tools to check
 (memory never-execute-robot-tools-to-check). Evidence: BRIEF_V2.md Kai 20:00.
+
+## Learner snapshots scale with the kNN memory: ~1 min per attempt at 1e6 rows per arm (KNN-FAST, 2026-12-20)
+With --accept-prompt every attempt pickles all learners (snapshot_juggler_learners, runners/learn_40__siteswap.py:661)
+and writes attempts/NNN_learners.pkl (experiment_utils.py:2868). Measured (rwam, knn_fast_work/rss.py): pickling two
+learners with 1e6 rows each = 0.55 GB in 42-62 s; 1e5 rows ~5 s. Cost is the per-row MemoryEntry objects (4 small
+ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+, pickle columnar arrays instead
+(or snapshot incrementally: rows are append-only between trims).
+
+## WAM commanded torque has a line at 336 Hz (~f_s/3) on every joint, both arms (found 2026-12-20)
+- Evidence: robot motion BO v2 tau_dwell s0 (Ball 2026-12-20, 1 kHz tau1k record, copy in
+  /retain/pattern_bo/motion_bo_v2/robot_20261220/), `experiments/2026-12_motion_bo_v2/dtau_spectrum.py`:
+  a bump at 330-336 Hz on all 8 joints (0.05-0.18 Nm rms, growing with |tau|; J4 x3.5 fastest vs slowest fifth),
+  29-45 % of raw dtau^2; broadband >200 Hz 63-82 %. Robot/sim dtau^2 ratio: <=100 Hz 0.98-1.06, raw 3.5-4x.
+- CAUSE: the configured f_s/3 POSITION notch never loads. wam_driver_node.cpp loadNotchChain breaks at the first
+  missing stage; all four hw_interface configs declare it as stage 2 with no position stage 1. Ball's driver log:
+  "Position notch chain: disabled." (velocity stage 2 at 333.3 Hz IS active), so it enters through the P term.
+- Fix on wam_core branch notch-chain-skip-missing-stage (2e8c6cd, pushed, compile-checked, NOT built/run on Ball).
+  Needs Kai's go-ahead before the robot runs it (changes the executed controller). After it: rerun
+  dtau_spectrum.py on one robot run and confirm the 330-336 Hz bump is gone.
+- MECHANISM (2026-12-20 driver review, data analysis in
+  /retain/pattern_bo/motion_bo_v2/robot_20261220/drv_analysis/): a sample-locked f_s/3 carrier, power in sidebands
+  333.33 +- 1.33/2.67 Hz (harmonics of the 0.745 s pattern), phase stuck to one of three 120-degree values, jumping
+  per joint every 7.5-110 s (puck clock drift), modulated by desired acc + vel (R^2 0.92-0.96). Hypothesis: puck encoder
+  latch on its own tick -> sample age cycles with period 3 -> q error ~ dq * age, through Kp unfiltered.
+- Also found: controller velocity = libbarrett jvOutput, LP at the .conf's omega_p 250 rad/s (~40 Hz); the YAML's
+  fs-fraction (~80 Hz) only reaches the driver's own joint/motor filters. libbarrett times dq with
+  microsec_clock::local_time (wall clock, os.cpp:139). A late CAN reply stalls the RT loop up to 1 s per read
+  (bus_manager.cpp:96) -- the left-arm death pattern. Joint-enc velocity filter fed its own output (fixed, wam_core
+  bdc5e09); LuenbergerObserver torque_ never set (fixed, robot_controllers luenberger-torque-input; unused).
+
+- -> 17:20 update: the position notch fix is deployed (Ball wam_core tf-publish-frequency-notch 7f371c7, also
+  seeds the chain history); with it the 1 kHz q/dq/tau of the 15:46 run still has the 320-345 Hz line at the
+  same size (it moved to the notch shoulders). D-velocity Butterworth trials (30/60/120 Hz replacing libbarrett's
+  1st-order 250 rad/s) were all worse on the robot (two oscillated, one hummed at ~57 Hz) and are reverted; write-up
+  wam_core branch vel-butterworth-lowpass, wam_driver/doc/velocity_filter_trials_2026-12-20.md. Filtering does not
+  fix a sample-age artefact; the remaining lever is the hypothesis above (correct q by dq * sample age).
+- -> 2026-12-20 evening, RESOLVED by sample-rate choice instead of correction: f_s = 888.888 Hz (1125 us =
+  3 x the measured 375.000 us puck period) makes the sample age constant, so the f_s/3 line is gone (888.9 Hz run:
+  J1 tau rms at f_s/3 0.31 -> 0.09 Nm) and the f_s/3 notch is off (wam_core 55e8dbc, zeros). libbarrett truncates
+  the period to whole us (os.cpp make_periodic), so 888.888, not 888.889 (juggling_wam 8d707e0 launch default).
+  The dq * age RLS correction is DROPPED (Kai, 2026-12-21): only a fixed <375 us age plus a rare drift jump remain.
+  Open: confirm on the first 1125 us attempt that the 0.42 s age wraps are gone (robot_20261220c/wraps889.py).
