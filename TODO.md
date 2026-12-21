@@ -584,6 +584,17 @@ code and the data* that would otherwise be lost between sessions.
 
 ### Closed-loop catching
 
+- [ ] **Plain `learn_30` (3-ball) in DIRECT MuJoCo fails at the launcher ball's first catch, every attempt, at
+  1000 Hz too** (2026-12-21, TLL_planner_eval, found while testing 888.888 Hz). jrl main 49f38849, defaults only
+  (`--no-render --attempts 3 --throws 100`), seeds 0-3: 12/12 attempts "ball dropped" before throw 5. Ball 2 is
+  dropped to the right hand at t=1.331 (catch planned 2.081) and found on the floor at (0.85, -0.10) at t~2.66,
+  i.e. it bounces out of the cup. Same pattern with `learn_31` (ball 2, before throw 9, 9/9). The same `learn_30`
+  in the ROS sim at 1000 Hz went 6/6. Logs: `/retain/physics888/logs/direct_ab_base_s*.log` (3-ball) and
+  `/retain/physics888/direct_ab_5ball_runner_broken.txt`. Standalone still-cup drop from 3.30 m
+  (`/retain/physics888/launcher_drop.py`): the ball stays at 1.0 ms but bounces out at 0.5 ms, so the launcher
+  catch is marginal in general. Unknown whether this is a regression or how long the plain runners have been
+  like this (the demos and experiment stacks configure the catch differently).
+
 - **Deadline guard re-uses PRE-LEARNING trajectories open loop once slow solves raise its p90 (ROS sim
   2026-12-19, ROBOT_SEL wimpy6).** Attempt-1 throws 24-36 cm off in the ROS sim (direct sim 2-5 cm) -> stage-0
   replans of 16-18 cm hit online max_iter 30 (40-70 ms vs ~36-40 ms slack at planning_lead 0.05) -> deadline
