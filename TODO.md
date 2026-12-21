@@ -4577,3 +4577,8 @@ ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+
   the period to whole us (os.cpp make_periodic), so 888.888, not 888.889 (juggling_wam 8d707e0 launch default).
   The dq * age RLS correction is DROPPED (Kai, 2026-12-21): only a fixed <375 us age plus a rare drift jump remain.
   Open: confirm on the first 1125 us attempt that the 0.42 s age wraps are gone (robot_20261220c/wraps889.py).
+  -> CONFIRMED 2026-12-21 (seed 0, 16:30 run; /retain/pattern_bo/motion_bo_v2/robot_20261221/{wraps888,cmp888,nyq888}.py):
+  loop median 1125.1 us; J4 increment outliers lose the 420 ms fold (coherence 0.39-0.45 -> 0.12, the rest folds on half
+  the 0.745 s pattern, i.e. motion, not clock); no f_s/3 peak; near-Nyquist band not above its neighbours (power ratio
+  ~ bandwidth ratio). Loop jitter was WORSE than the 888.9 Hz run (sd 54 vs 39 us, missed steps median 8.5 vs 6.5 /s,
+  30 s bins up to 24 /s); Firefox WebExtension ~60 % CPU on Ball at 16:45. Not a clock artefact.
