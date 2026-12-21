@@ -694,6 +694,17 @@ code and the data* that would otherwise be lost between sessions.
   exists in code and comments only. If a comparison is wanted it is an
   experiment, not a lookup.
 
+### Planner snapshot: a pattern_bo / pattern_schedule given as a PATH hides knot-window knobs (2026-12-21)
+- Found in the review of jrl 8e029600..d479de0f (motion-bo merge). The fingerprint hashes the cfg, and a
+  `pattern_bo:` / `pattern_schedule:` given as a path string contributes only the string. But `min_vacant_time` and
+  the dwell box (`dwell_band`) change the built cone knot windows through
+  `SiteswapJuggler._lookback_scale_range`. Editing them in that YAML leaves a stale snapshot in place.
+- This gap is older than the merge (`dwell_band` already had it). All shipped motion BO v2 configs write the block
+  inline, so none is affected today.
+- Fix: `SiteswapJuggler._planner_snapshot_extra` (`siteswap_juggler.py:2986`) also returns the resolved
+  `dwell_band` and `min_vacant_time`, keyed only when set, so stacks without them keep their fingerprint.
+  Add a test: change min_vacant_time in a path-given block -> different fingerprint.
+
 ### Safety
 
 - [ ] **The trajectory safety guard passes a plan at 4.2x the J4 torque limit** (2026-12-21, TLL_planner_eval,
