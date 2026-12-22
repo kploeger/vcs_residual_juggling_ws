@@ -16,6 +16,23 @@ code and the data* that would otherwise be lost between sessions.
 
 ## Open
 
+### 4-ball random walk (1000 throws)
+
+- [ ] **Most drops of the 1000-throw walk start with the same throw: catch a 5 right after throwing a 3, throw a 5
+  (i5_p3_o5), carried OUTWARD.** (2026-12-22, TLL_planner_eval.) Direct sim on the cluster, jrl 7accb464, --lead inside,
+  seeds 0-9, k25 and k26v, up to 3 attempts (33 attempts, 25.3k throws, 14 drops): every drop starts with one throw
+  landing 8-43 cm off, 11 of 14 are i5_p3_o5, in both sets. 7.2 % of i5_p3_o5 land > 8 cm off (54/751; all other
+  contexts <= 1.9 %). By signed carry catch -> release: outward 10-15 cm 22/67 = 33 %, inward 2-4 %. Cause not known;
+  look at the ball in the cup on those carries. Existing knobs to try: --carry-bias, the placer's costs. Data: cluster
+  ~/unify/retain/walk_free/jrl/data/sim/manual/learn_40__siteswap/run_20261222_111[67]* (k26v), _1127* / _1128* (k25).
+- [ ] **k26v is worse than k25 after a 0 (px keys, nearly all i5_px_o5): 14 of 837 throws > 8 cm off against 2 of 715,
+  and 2 of its 9 drops start there.** (2026-12-22, same runs.) Full walk on attempt 1: k25 8/10 seeds, k26v 4/10; 4 seeds
+  better with k25, none with k26v (sign test p 0.125: suggestive). In both sets the {prev 0} rows should switch the
+  separation off, so the reason is open. TLL's constraint-variants branch (left out of the NLP instead) is a clean test.
+- [ ] **ROS-sim walk, one-off 71 ms stall in the prechecks before throw 5 of the first attempt** (2026-12-22, seed 0 of
+  docker_retain/random_walk/online_*_k26v_in_n100_ros_sim_1222_1121_s0/log.txt: "late-start breakdown ... prechecks=70.9ms");
+  the attempt ended on the missed deadline. Not on seeds 1, 2. Other work ran on Thales at that moment, so possibly load.
+
 ### Hardware / calibration
 
 - [ ] **cascade5_645_c075 (least-travel 645, 75 mm clearance) is untested anywhere.** (2026-11-20, Kai:
