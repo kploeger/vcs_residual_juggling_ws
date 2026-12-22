@@ -4634,3 +4634,13 @@ ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+
   the 0.745 s pattern, i.e. motion, not clock); no f_s/3 peak; near-Nyquist band not above its neighbours (power ratio
   ~ bandwidth ratio). Loop jitter was WORSE than the 888.9 Hz run (sd 54 vs 39 us, missed steps median 8.5 vs 6.5 /s,
   30 s bins up to 24 /s); Firefox WebExtension ~60 % CPU on Ball at 16:45. Not a clock artefact.
+
+## Quit and resume of a seed (code review, 2026-12-22)
+
+- [ ] **"quit" on a full attempt leaves the seed unfinished.** With `--success-streak` reached on the very attempt that is
+  accepted with "quit", `runners/experiment_utils.py` (`choice == "quit"`) ignores `_accept()`'s verdict and
+  `save_final_run` skips `completed=True`, so the next `run_next.py` resumes the finished seed and juggles again. Fix: a
+  quit that reaches the streak completes the seed; resume checks the streak before the first attempt.
+- [ ] **The catch-time bias starts empty after a resume.** `snapshot_juggler_learners` saves `juggler.learners` only; the
+  model is `juggler._catch_time_bias` (`jugglers/catch_pipeline.py:1388`). Fix: save and restore it with the learners, or
+  rebuild it from the saved attempts. Until then a resumed seed of 2026-12_random_walk_4ball is not like an uninterrupted one.
