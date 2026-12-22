@@ -109,7 +109,15 @@ they have no per-runner config files. Out of the box they default to
 `NewtonCfg()` for both `individual` and `cyclic` blocks (with cyclic
 getting `hold_on_pending=True`).
 
-Config YAMLs are **experiment-specific** — they live alongside the
+**Siteswap zoo, entry runner and `robot_sel` use main cfg files** (since
+2026-12-22): `juggling_residual_learning/configs/siteswap/` holds `base`,
+`learner`, `launcher_<date>` and one complete constraint set
+(`constraints/{k26v,k25,k26z,plain}.yaml`), picked by `runners/main_cfg.py`.
+Read its README before changing a value. Overlays (`--cfg`) are for
+exploration, at most one per run; once adopted, write the value into the main
+file. Real and ROS-sim runs default to the 3.20 m launcher file.
+
+Other config YAMLs are **experiment-specific** — they live alongside the
 experiment that consumes them, under a `configs/` subdir:
 - `experiments/method_sweep_5ball/configs/` — one file per learner
   variant for the 5-ball method sweep (newton, locally_linear, bobyqa,
