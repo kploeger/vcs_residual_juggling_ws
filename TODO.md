@@ -18,6 +18,15 @@ code and the data* that would otherwise be lost between sessions.
 
 ### 4-ball random walk (1000 throws)
 
+- [ ] **Try a shorter `max_time_without_update` for ordinary tracks on the robot.** (2026-12-22.) After some releases the
+  marker sits on a second track until the next beat, so the ball has no usable prediction ("velocity_variance(10.000>1.0)"):
+  35 times in 20 robot attempts of 2026-12-22 (rw4_real/logs). ROS sim, walk seed 0: with 0.21 s (the robot's lifetime)
+  6 in 4 attempts, at the same throws in repeats; with 50 frames at the sim's 355 Hz (0.14 s) none in 1 attempt
+  (rw4_study/runs/ab_new, ab_frames). Launcher balls have their own hold. One walk only: repeat before changing it.
+- [ ] **A launcher ball's new track can say `measurement_backed` although no marker touched it.** (2026-12-22, code
+  review.) optitrack-ball-tracker `multi_ball_tracker_impl.hpp:2064` (new-track path) and `resetTrackState` do not clear
+  the flag, so a reused slot keeps the last ball's. No planning code reads it; drop detection and the records do. Fix:
+  clear it in both, with a test.
 - [ ] **A FAILED solve in a placed walk still falls back to a trajectory that may go elsewhere.** (2026-12-22, code review.)
   jrl `throw_scheduler._trajectory_after_planning_failure` calls `_reusable_trajectory_for` without
   `_reuse_misses_the_beat`, so the arm can run a catch ~20 cm beside the ball, open loop (max 2 beats per arm, recorded as
@@ -4377,6 +4386,8 @@ test_side_bnb receding / outer_y checks). Fix: add pybind11 to `python_packages/
   measured 0.47/0.42/0.40/0.39 s before the catch at 15/70/85/100 ms, throw spoiled only at 100 ms) with nothing
   re-sent. Data README `*_hold`. Not merged, not on Ball: the md5 change needs every ApplicationUpdate user rebuilt
   (driver plugin, tracker node, jrl's Python msgs) together.
+  2026-12-22 (Kai): MERGED and on Ball. Tracker 39d3c2d (all of `track-timeout`), jrl 60c5d980 (only the hold, until
+  the catch; the +0.5 s update is match-only; none of `launcher-ball-track`'s keep-alives or state-stamp anchoring).
 - [ ] **Launcher balls are measured late because the seeded track EXPIRES before the mocap sees the ball; the
   state-box clip below is real but not the reason** (correction 2026-12-16 20:10 to the entry below, which names
   the clip as the cause: that was a model of the track, and the ROS-sim A/B refuted it).
