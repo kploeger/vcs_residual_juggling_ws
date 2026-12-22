@@ -29,6 +29,10 @@ code and the data* that would otherwise be lost between sessions.
   contexts <= 1.9 %). By signed carry catch -> release: outward 10-15 cm 22/67 = 33 %, inward 2-4 %. Cause not known;
   look at the ball in the cup on those carries. Existing knobs to try: --carry-bias, the placer's costs. Data: cluster
   ~/unify/retain/walk_free/jrl/data/sim/manual/learn_40__siteswap/run_20261222_111[67]* (k26v), _1127* / _1128* (k25).
+  -> 2026-12-22 (afternoon), TLL_siteswaps: gone in sim with the ball-cup contact 10000/700 instead of 50000/500, so it was
+  the ball bouncing in the cup. 0/318 bad i5_p3_o5 (cost > 0.2) against 32/568 = 5.6 %; 1000-throw walks, seeds 0-9: 8/10
+  full on attempt 1 (5/10), 2 drops in 10,342 throws (9 in 8,648). The px entry below was measured with the old contact
+  too. Open: do the real recordings show the weakness? The 2 drops left start at throws 50-60 of attempt 1 (i5_p5_o5).
 - [ ] **k26v is worse than k25 after a 0 (px keys, nearly all i5_px_o5): 14 of 837 throws > 8 cm off against 2 of 715,
   and 2 of its 9 drops start there.** (2026-12-22, same runs.) Full walk on attempt 1: k25 8/10 seeds, k26v 4/10; 4 seeds
   better with k25, none with k26v (sign test p 0.125: suggestive). In both sets the {prev 0} rows should switch the
@@ -613,7 +617,7 @@ code and the data* that would otherwise be lost between sessions.
   in the ROS sim at 1000 Hz went 6/6. Logs: `/retain/physics888/logs/direct_ab_base_s*.log` (3-ball) and
   `/retain/physics888/direct_ab_5ball_runner_broken.txt`. Standalone still-cup drop from 3.30 m
   (`/retain/physics888/launcher_drop.py`): the ball stays at 1.0 ms but bounces out at 0.5 ms, so the launcher
-  catch is marginal in general. Unknown whether this is a regression or how long the plain runners have been
+  catch is marginal in general (2026-12-22: contact now 10000/700, launcher rebound < 1 mm; not rerun here). Unknown whether this is a regression or how long the plain runners have been
   like this (the demos and experiment stacks configure the catch differently).
 
 - **Deadline guard re-uses PRE-LEARNING trajectories open loop once slow solves raise its p90 (ROS sim
