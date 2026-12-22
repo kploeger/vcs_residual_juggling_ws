@@ -18,6 +18,10 @@ code and the data* that would otherwise be lost between sessions.
 
 ### 4-ball random walk (1000 throws)
 
+- [ ] **A FAILED solve in a placed walk still falls back to a trajectory that may go elsewhere.** (2026-12-22, code review.)
+  jrl `throw_scheduler._trajectory_after_planning_failure` calls `_reusable_trajectory_for` without
+  `_reuse_misses_the_beat`, so the arm can run a catch ~20 cm beside the ball, open loop (max 2 beats per arm, recorded as
+  failed). Refusing makes the failure propagate; decide what the arm should do then before changing it. Not seen in a run yet.
 - [ ] **Most drops of the 1000-throw walk start with the same throw: catch a 5 right after throwing a 3, throw a 5
   (i5_p3_o5), carried OUTWARD.** (2026-12-22, TLL_planner_eval.) Direct sim on the cluster, jrl 7accb464, --lead inside,
   seeds 0-9, k25 and k26v, up to 3 attempts (33 attempts, 25.3k throws, 14 drops): every drop starts with one throw
