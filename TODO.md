@@ -4659,3 +4659,13 @@ ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+
 - [ ] **The catch-time bias starts empty after a resume.** `snapshot_juggler_learners` saves `juggler.learners` only; the
   model is `juggler._catch_time_bias` (`jugglers/catch_pipeline.py:1388`). Fix: save and restore it with the learners, or
   rebuild it from the saved attempts. Until then a resumed seed of 2026-12_random_walk_4ball is not like an uninterrupted one.
+
+## ROS sim: a drop can end the runner instead of the attempt (2026-12-24, jrl cascade5to7-sandbox 603affb1)
+
+- [ ] **"Position discontinuity" right after a detected drop.** `seq6to7_r24_c42` in the ROS sim with
+  `timing.planning_lead: 0.12` (0.05 is the default), no joint lead: ball dropped before throw 17, the stop throw 17 (right) was
+  planned at once and its start was 0.525 rad off the end of the arm's schedule (tolerance 0.010), so
+  `register_prepared_trajectory` raised in `_run_stop_phase` and the runner exited 1 without retracting the arms. Seen in 1 of 3
+  drops with that lead (log: `~/.local/share/docker_retain/h7/evidence/ros_r2_lead0_crash.log`, line 170 on). Cause not found;
+  guess: with 120 ms the stop throw is planned before the previous throw's trajectory is on the schedule. Find out whether 0.05
+  can hit it too, and have the stop phase retract the arms when registering fails.
