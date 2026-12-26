@@ -5,6 +5,22 @@ describes the problem, proposes a fix, and says why it was deferred.
 
 ---
 
+## A failed solve replays the learner's previous trajectory even when it goes somewhere else
+
+`juggling_residual_learning/jugglers/throw_scheduler.py:1332` (jrl main 938c2ca9), `_trajectory_after_planning_failure`: when the solve for
+a beat raises `PlanningFailure`, the arm executes this learner's previous trajectory open loop, for at most
+`safety.max_consecutive_planning_fallbacks` (2) beats in a row. Since 8ef52c22 the other fallback (too little time for a solve, the `"reuse"` gate near line 1770)
+first asks `_reuse_misses_the_beat` whether that trajectory goes to this beat's catch and release points. This one does not ask. Both
+columns of the (4,4) columns share a learner, so the hand can go up to 34 cm beside the ball, on the real robot too. The gap is older than
+8ef52c22 (code review 2026-12-26). No case has been seen in a recording, and none was searched for.
+
+**Fix:** call `_reuse_misses_the_beat` before `_reusable_trajectory_for`; if the points moved, return None, which ends the attempt as when there is
+nothing to re-use. Test next to `test_one_learner_on_two_columns_plans_instead_of_replaying_the_other_column`.
+
+**Why deferred:** it changes what the robot does after a failed plan (attempt ends instead of one or two wrong beats). Kai decides.
+
+---
+
 ## A fallback catch records the previous throw's replan prediction as its own
 
 `juggling_residual_learning/jugglers/catch_pipeline.py:1653` (jrl main 9bf7b65; the same code at
