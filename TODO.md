@@ -2679,6 +2679,13 @@ Worktrees and runs in `~/.local/share/docker_retain/more_joints/` (= `/retain/mo
   default's rows on the catch into a hold (0.05 m after a 3, no `4x` row) from 2026-12-25 until jrl `f10e1fa0`.
   Only that file is fixed and tested against `configs/siteswap/constraints/k26v.yaml`; nothing warns when another
   overlay's list drops rows of the set it is stacked on (`runners/cfg_io.py::apply_cfg_files`).
+- **Nothing checks the room between balls in the flights the learner asks for.** Walk seed 10 at 0.42 s
+  (`runs/walk4_h6_s10z_d41v22_c0.42_flat1c_clear+dwell41_i100_s0`, attempt 1, drop before throw 68; V81): the 4
+  leaving the left hand (throw 61) touches the 6 arriving at it (throw 57). Centres 13.3 cm apart in the pattern,
+  9.9 cm in the asked-for flights (the learner's offsets of attempt 1: -0.041 m/s in y on the 6), 7.5 cm flown;
+  at 0.44 s 13.4 / 10.7 / 8.9 cm. `more_joints/_pair.py RUN 57 61 001 002`. Full run on attempt 2 (13.8 cm).
+  The build checks the pattern's flights only (`walk.json` `clearance`). 0.42 s otherwise: seeds 9 and 11 full on
+  attempt 1; seed 1 has no timing with the height row (`min_cycle` 0.414 s without it).
 - **Merging `more-joints` is Kai's call.** It changes the planner's code hash (juggle_planning first). A dry run of
   main into the branch on 2026-12-26 conflicted in `2026-12-18_pattern_zoo/zoo.py` and juggle_planning
   `planner.py`: agree those with their authors first.
