@@ -2671,8 +2671,14 @@ Worktrees and runs in `~/.local/share/docker_retain/more_joints/` (= `/retain/mo
 - **Sim memory follows the number of distinct trajectory durations** (each gets its own NLPs): 9 GB for 6
   durations, 17.2 GB for 32 (seed 7 at 0.46 s; README, "Not covered"). Rounding the durations to a few values in
   `slot_timing` would cut it; not tried.
-- **Evidence is one run per chain, ending at its first full run** (run seed 0; 12 walks at two cycle times, four of
-  them built after the config was fixed). Nothing says how a walk behaves over attempts 2 to 8 once it has run.
+- **Every run ends at its first full run**, so nothing says how a walk behaves over attempts 2 to 8 once it has
+  run. Run seeds: 12 walks at two cycle times with run seed 0 (four of them built after the config was fixed), six
+  of those chains also with run seeds 1 and 2; all full on attempt 1 (jrl `787c3052`, README "Other run seeds").
+  A run that keeps going after its first full run needs a runner flag or a larger `--attempts` without the stop.
+- **A config's row list for a segment kind replaces the constraint set's**: `flat1c_clear.yaml` had the factory
+  default's rows on the catch into a hold (0.05 m after a 3, no `4x` row) from 2026-12-25 until jrl `f10e1fa0`.
+  Only that file is fixed and tested against `configs/siteswap/constraints/k26v.yaml`; nothing warns when another
+  overlay's list drops rows of the set it is stacked on (`runners/cfg_io.py::apply_cfg_files`).
 - **Merging `more-joints` is Kai's call.** It changes the planner's code hash (juggle_planning first). A dry run of
   main into the branch on 2026-12-26 conflicted in `2026-12-18_pattern_zoo/zoo.py` and juggle_planning
   `planner.py`: agree those with their authors first.
