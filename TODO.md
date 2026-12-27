@@ -2655,15 +2655,13 @@ Worktrees and runs in `~/.local/share/docker_retain/more_joints/` (= `/retain/mo
 `jrl/experiments/sandbox/2026-12_more_joints/README.md`, section "The 4-ball walk with heights up to 6 at 0.46 and
 0.44 s". Open after the walks of 2026-12-26/27:
 
-- **flat1.yaml and flat1c.yaml still kick a 6 before a caught 1.** Their row `{prev_throw: 6, incoming_throw: 1,
-  post_takeoff_cone: {cos_angle_sq: 0.905}}` opens the takeoff cone to 18 deg; with it a 6 leaves 0.14 to 0.18 m/s
-  off in x on attempt 1 whenever the 1 is thrown on as anything but a 6 (11 of 11 pairs, `_rel61.py 001` over
-  `runs/walk4_h6_*__fc_call*_i100_s0`) and lands 15 to 20 cm short. Fixed in `flat1c_clear.yaml` (jrl `326e43b4`:
-  the row without its cone, 0.02 to 0.07 m/s over 25 such 6s). flat1 and flat1c are unchanged: 612 was run with
-  the row (on flat1, seed 0 only) and has not been rerun with the cone at 10 deg. At 0.50 s it dropped around
-  throw 13 on attempt 1 and ran 163 of 163 on attempt 2 (README, "Box with a diagonal 2x, and 612"), which is what
-  the kicked 6 does in the walks; not checked. If 612 runs as well without the cone, take it out of both files, and
-  flat1c_clear's test then holds the files together without an exception.
+- **612 at 0.50 s: the 6s leave 0.09 to 0.11 m/s off in x on attempt 1** and land 11 to 14 cm short; the run
+  drops at throw 17 and runs 163 of 163 on attempt 2 (`runs/r612_c50_c_flat1_s0`, `_relerr.py 001`; at 0.44 s
+  0.06 to 0.07 m/s and a full run on attempt 1). After its 6 the hand catches the 1 into a hold, and
+  `catch_and_stop` holds the takeoff cone at knot 2 only (k26v's block). In the walks the same symptom came from a
+  cone that let the cup turn while the 6 was still in it (the 18 deg row after a 6, taken out of flat1, flat1c and
+  flat1c_clear in jrl `326e43b4` / `be41fdfa`; it never applied in 612). Whether the short cone window is 612's
+  cause is a guess: not looked into.
 - **Two 1s in a row have no timing at 0.44 s** with holds of 0.18 s and 0.22 s empty: walk seed 5
   (`... 6 6 6 1 1 ...`) stops the build with `BeatSpec.catch_shift ... got -1.090909` instead of saying which
   slots cannot be timed. It builds with `--min-hold 0.16` or `--min-vacant 0.20`
