@@ -2649,6 +2649,36 @@ beats, post-0 inert, planning lead 60 ms, send advance 10 ms, held-2
 touchdown constraint, tracker posterior + velocity 0.10 + penalty 0, AOT.
 Within the day's spread for the same chain (7/8-8/8 with attempt-1 drops).
 
+### More joints: random walks with 1s on the fictional 5-DoF WAM (2026-12-27; branch `more-joints`, sim only)
+
+Worktrees and runs in `~/.local/share/docker_retain/more_joints/` (= `/retain/more_joints`), write-up in
+`jrl/experiments/sandbox/2026-12_more_joints/README.md`, section "The 4-ball walk with heights up to 6 at 0.46 and
+0.44 s". Open after the walks of 2026-12-26/27:
+
+- **flat1.yaml and flat1c.yaml still kick a 6 before a caught 1.** Their row `{prev_throw: 6, incoming_throw: 1,
+  post_takeoff_cone: {cos_angle_sq: 0.905}}` opens the takeoff cone to 18 deg; with it a 6 leaves 0.14 to 0.18 m/s
+  off in x on attempt 1 whenever the 1 is thrown on as anything but a 6 (11 of 11 pairs, `_rel61.py 001` over
+  `runs/walk4_h6_*__fc_call*_i100_s0`) and lands 15 to 20 cm short. Fixed in `flat1c_clear.yaml` (jrl `326e43b4`:
+  the row without its cone, 0.02 to 0.07 m/s over 25 such 6s). flat1 and flat1c are unchanged: 612 was run with
+  the row (on flat1, seed 0 only) and has not been rerun with the cone at 10 deg. At 0.50 s it dropped around
+  throw 13 on attempt 1 and ran 163 of 163 on attempt 2 (README, "Box with a diagonal 2x, and 612"), which is what
+  the kicked 6 does in the walks; not checked. If 612 runs as well without the cone, take it out of both files, and
+  flat1c_clear's test then holds the files together without an exception.
+- **Two 1s in a row have no timing at 0.44 s** with holds of 0.18 s and 0.22 s empty: walk seed 5
+  (`... 6 6 6 1 1 ...`) stops the build with `BeatSpec.catch_shift ... got -1.090909` instead of saying which
+  slots cannot be timed. It builds with `--min-hold 0.16` or `--min-vacant 0.20`
+  (`work/walk4_h6_s5z_d41{h16,v20}/c0.44`, both full runs on attempt 1). The message is the todo.
+- **The timing rule has no row for "a high throw, then catching a 1".** 0.247 and 0.257 s empty ran, 0.200 s did
+  not (README, "Not covered"). Nothing since.
+- **Sim memory follows the number of distinct trajectory durations** (each gets its own NLPs): 9 GB for 6
+  durations, 17.2 GB for 32 (seed 7 at 0.46 s; README, "Not covered"). Rounding the durations to a few values in
+  `slot_timing` would cut it; not tried.
+- **Evidence is one run per chain, ending at its first full run** (run seed 0; 12 walks at two cycle times, four of
+  them built after the config was fixed). Nothing says how a walk behaves over attempts 2 to 8 once it has run.
+- **Merging `more-joints` is Kai's call.** It changes the planner's code hash (juggle_planning first). A dry run of
+  main into the branch on 2026-12-26 conflicted in `2026-12-18_pattern_zoo/zoo.py` and juggle_planning
+  `planner.py`: agree those with their authors first.
+
 ## Done
 
 _(nothing yet)_
