@@ -4709,3 +4709,14 @@ ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+
   robot too. Reproduce without the fix: direct sim, `--throws 17`.
 - [ ] **Bring the arms to rest when a stop throw cannot be registered.** Any other error in `_run_stop_phase` still ends the
   runner without a retract (log of the case above: `~/.local/share/docker_retain/h7/evidence/ros_r2_lead0_crash.log`).
+
+## 8 and 9 balls (2026-12-28, jrl patterns-8-9-balls, experiments/sandbox/2026-12-28_eight_nine_balls)
+
+- [ ] **A beat's own catch height does not reach the catch prediction.** `catch_pipeline.py:1210` predicts the touchdown at the
+  arm's default `catch_position[2]`, so a chain whose `catch_offset_delta` lowers the catch by 4 cm was still caught at z 0.53
+  instead of 0.49. Worked around in the study by putting the hand points into the arm defaults (`configs/*_points.yaml`),
+  which only works while every catch of an arm has the same height. Fix: take the height from the resolved beat.
+- [ ] **How much more torque than planned the robot will ask for.** 7-ball cascade, 23 Dec (`/retain/c9/real7`, attempts 005 to 007):
+  planned peak 1.7 to 2.0 Nm on motor 1, asked 3.0 to 3.6; motor 4 2.35 planned, 2.8 to 3.05 asked. In the direct sim the two
+  differ by 0.2 Nm. Decides whether 9 balls fit under 3.03 Nm; the first 7-ball run after the J1 repair with the new planner
+  can answer it.
