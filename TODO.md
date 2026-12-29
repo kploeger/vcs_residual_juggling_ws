@@ -4756,7 +4756,8 @@ ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+
 - [ ] **Measure the motor torque factor, then set cup weight, `motor_torque_scale` and motor inertia together.** The cup weighs
   222 g without the mounting plate (both arms, Kai, 2026-12-29); the siteswap configs say 0.315 kg (jrl `jugglers/config.py`
   `_zoo_tool`, `pinocchio_end_effector_mass`) and the robot was launched with `end_effector_mass_*:=0.315`. The plate is its own link
-  (37 g, not weighed). Don't correct the cup alone: that lowers the feedforward of J3/J4, and the arm already needs more
+  in the model (37 g); weighed 38 g without screws (Kai, 2026-12-29), about 50 g with them (GUESS: four M5x12 at 3 g each; screws not weighed).
+  Cup, plate and screws: about 272 g, configured 352 g. Don't correct the cup alone: that lowers the feedforward of J3/J4, and the arm already needs more
   torque than it gets. Commanded torque fitted against inverse dynamics with armature on today's robot run
   (`2026-12-28_seq6to7_offline_acc/takeoff12p5_s0`, attempts 4-8) and 23 Dec, cup at 222 g: total scale about 1.29 right (WAM 29),
   1.38 left (WAM 73) instead of 1.07; the same fit gives 1.01 in the direct sim. A motor inertia about 1.5x the URDF's fits as
