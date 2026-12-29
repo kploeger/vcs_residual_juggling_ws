@@ -4751,17 +4751,18 @@ ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+
   differ by 0.2 Nm. Decides whether 9 balls fit under 3.03 Nm; the first 7-ball run after the J1 repair with the new planner
   can answer it.
 
-## The configured cup is 93 g too heavy, and torque is missing elsewhere (Kai weighed it, 2026-12-29)
+## Weighed cup is in the model since 2026-12-29, torque is probably missing (Kai weighed it)
 
-- [ ] **Measure the motor torque factor, then set cup weight, `motor_torque_scale` and motor inertia together.** The cup weighs
-  222 g without the mounting plate (both arms, Kai, 2026-12-29); the siteswap configs say 0.315 kg (jrl `jugglers/config.py`
-  `_zoo_tool`, `pinocchio_end_effector_mass`) and the robot was launched with `end_effector_mass_*:=0.315`. The plate is its own link
-  in the model (37 g); weighed 38 g without screws (Kai, 2026-12-29), about 50 g with them (GUESS: four M5x12 at 3 g each; screws not weighed).
-  Cup, plate and screws: about 272 g, configured 352 g. Don't correct the cup alone: that lowers the feedforward of J3/J4, and the arm already needs more
-  torque than it gets. Commanded torque fitted against inverse dynamics with armature on today's robot run
-  (`2026-12-28_seq6to7_offline_acc/takeoff12p5_s0`, attempts 4-8) and 23 Dec, cup at 222 g: total scale about 1.29 right (WAM 29),
-  1.38 left (WAM 73) instead of 1.07; the same fit gives 1.01 in the direct sim. A motor inertia about 1.5x the URDF's fits as
-  well (left over 19 % either way), and 1.07 came from gravity compensation (wam_core 67f545d), so the scale may be fine at rest.
-  To separate them: hold the arm still, hang a known weight on it, approach the pose from both sides, compare the change in
-  commanded torque with weight x lever arm. The driver refuses a scale above 1.1 (`wam_driver_node.cpp:370`). Changes every recorded
-  number: new study arm only.
+- [ ] **Measure the motor torque factor, then set `motor_torque_scale` and motor inertia.** Deployed on 2026-12-29 (Kai): cup 0.222 kg
+  (was 0.315) and mounting plate 0.050 kg (was 0.037; weighed 38 g, the 12 g of screws are a GUESS: four M5x12), `motor_torque_scale` 1.00
+  (was 1.07). jrl `b8e0debf`, wam_core `8e9c90f`, juggling_wam `cc970ee`, robot_description `4e98125`. Purpose: see how the learned
+  corrections change (`2026-12-28_seq6to7_offline_acc/takeoff12p5` seed 0 started over; the morning's 10 attempts, old weights, are in
+  the archived seed folder). The robot launch must be restarted with the command the runner prints (`end_effector_mass_*:=0.222`).
+  Still at the old weights: the release acceleration table of that study, the cascade/fountain runners (0.35 kg), the wam79 and
+  wam_4dof driver configs (1.07). The cup's centre of mass is modelled at the ball centre (14 cm), not measured.
+  Evidence that torque is missing: commanded torque fitted against inverse dynamics with armature on that morning's run (attempts
+  4-8) and 23 Dec, cup at 222 g: total scale about 1.29 right (WAM 29), 1.38 left (WAM 73); the same fit gives 1.01 in the direct
+  sim. A motor inertia about 1.5x the URDF's fits as well (left over 19 % either way), and 1.07 came from gravity compensation
+  (wam_core 67f545d), so the scale may be fine at rest. To separate them: hold the arm still, hang a known weight on it, approach
+  the pose from both sides, compare the change in commanded torque with weight x lever arm. The driver refuses a scale above 1.1
+  (`wam_driver_node.cpp:370`).
