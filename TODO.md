@@ -2679,6 +2679,10 @@ Worktrees and runs in `~/.local/share/docker_retain/more_joints/` (= `/retain/mo
   default's rows on the catch into a hold (0.05 m after a 3, no `4x` row) from 2026-12-25 until jrl `f10e1fa0`.
   Only that file is fixed and tested against `configs/siteswap/constraints/k26v.yaml`; nothing warns when another
   overlay's list drops rows of the set it is stacked on (`runners/cfg_io.py::apply_cfg_files`).
+  2026-12-29, on the trial branch `more-joints-on-main` only (jrl `b7fe0aeb`): after main's k26v moved the second
+  check of a caught 3 from 80 to 100 ms, seven sandbox configs still carried the old copy; they follow k26v again
+  and `tests/test_more_joints_walk.py::test_a_config_with_rows_of_its_own_has_every_row_of_k26v` holds every
+  sandbox config to it. The warning in `apply_cfg_files` is still missing.
 - **Nothing checks the room between balls in the flights the learner asks for.** Walk seed 10 at 0.42 s
   (`runs/walk4_h6_s10z_d41v22_c0.42_flat1c_clear+dwell41_i100_s0`, attempt 1, drop before throw 68; V81): the 4
   leaving the left hand (throw 61) touches the 6 arriving at it (throw 57). Centres 13.3 cm apart in the pattern,
@@ -2689,6 +2693,32 @@ Worktrees and runs in `~/.local/share/docker_retain/more_joints/` (= `/retain/mo
 - **Merging `more-joints` is Kai's call.** It changes the planner's code hash (juggle_planning first). A dry run of
   main into the branch on 2026-12-26 conflicted in `2026-12-18_pattern_zoo/zoo.py` and juggle_planning
   `planner.py`: agree those with their authors first.
+  2026-12-29: the merge exists as a trial, branch `more-joints-on-main` in jrl (`ca7e14b2` on main `7e4a0dcd`,
+  write-up at `545b98d5`) and juggle_planning (`93fd1a5`), worktrees in `docker_retain/more_joints_on_main/`.
+  Both suites pass on it (jp 263, jrl 8309), the chains rebuild byte for byte. `more-joints` itself is untouched.
+  README section "On main's k26v (takeoff cone 12.5 deg)".
+- **Which takeoff cone the wrist robot runs with is open (Kai's call).** main's k26v has 12.5 deg since
+  2026-12-26. On the wrist robot (42 walk runs at 0.44 to 0.54 s, attempt 1): 6s leave -0.068 instead of -0.039
+  m/s off in x, push 15.3 instead of 11.7 cm/s, planned J1 torque -2.0 %, one drop in 42 runs (seed 12 at 0.44 s,
+  V82) where 10 deg had none. Overlays to choose from: `configs/cone10.yaml` (10 deg everywhere, gives the old
+  runs back) and `configs/stop1_cone10.yaml` (10 deg only for the catch into a hold after a 1: five of five walks
+  full on attempt 1). `flat1c_clear.yaml` has neither.
+- **A catch into a hold right after a thrown 1 takes more iterations with 12.5 deg, cause unknown.** 18 to 100
+  iterations against 10 to 20 in the three chains with three run seeds (README table; `more_joints_on_main/
+  _stopiters2.py`). Ruled out: the arm's state at the start of the solve (`_stopstart.py`), how far the catch
+  is moved to the measured ball (`_stopctx.py`). With the one row of `stop1_cone10` the count is 14 to 34.
+- **The sandbox's guard lets a bad plan through, and one number per quantity cannot fix it.** `flat1c_clear` has
+  4.0 rad / 50 rad/s / 4000 rad/s^2 for all joints (`nbox`: 4.5 / 50 / 4000). Two drops on the merged code are a
+  solve cut off at its iteration limit whose plan was executed: walk seed 12 at 0.44 s, throw 70 (100
+  iterations, J1 to -1.83 rad; `runs/walk4_h6_s12z_d41v22_c0.44_flat1c_clear+dwell41_i100_s0`, V82) and the
+  M-box with run seed 0, attempt 2, replan of throw 9 (30 iterations, wrist 2.6 rad at 44 rad/s;
+  `runs/mbox_c0.40_nbox_s0`, V83; the 10 deg run's same replan was 73.5 rad/s off and the guard caught it).
+  `configs/guard_q1.yaml` (1.0 rad) rejects 17 of 123 good replans in two walks: plans of one timing are up to
+  1.5 rad apart in the wrist (1.38 rad at the release of a 1), 0.9 rad in J4, under 0.5 rad in J1 and J2. Options,
+  not built: limits per joint in `trajectory_planning/safety_guard.py` (`_compute_max_abs_metrics` takes the max
+  over all joints), or a fallback when a guarded solve stops at its limit (`unguarded_fallback_on_unconverged`
+  covers unguarded segments only). The second would cost the M-box good plans as it runs now: with 30
+  iterations its replan of throw 9 stops at the limit in five of six runs, full attempts included.
 
 ## Done
 
