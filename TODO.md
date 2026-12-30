@@ -37,7 +37,7 @@ code and the data* that would otherwise be lost between sessions.
   landing 8-43 cm off, 11 of 14 are i5_p3_o5, in both sets. 7.2 % of i5_p3_o5 land > 8 cm off (54/751; all other
   contexts <= 1.9 %). By signed carry catch -> release: outward 10-15 cm 22/67 = 33 %, inward 2-4 %. Cause not known;
   look at the ball in the cup on those carries. Existing knobs to try: --carry-bias, the placer's costs. Data: cluster
-  ~/unify/retain/walk_free/jrl/data/sim/manual/learn_40__siteswap/run_20261222_111[67]* (k26v), _1127* / _1128* (k25).
+  ~/archive/unify_retain_2026-12/walk_free/jrl/data/sim/manual/learn_40__siteswap/run_20261222_111[67]* (k26v), _1127* / _1128* (k25).
   -> 2026-12-22 (afternoon), TLL_siteswaps: gone in sim with the ball-cup contact 10000/700 instead of 50000/500, so it was
   the ball bouncing in the cup. 0/318 bad i5_p3_o5 (cost > 0.2) against 32/568 = 5.6 %; 1000-throw walks, seeds 0-9: 8/10
   full on attempt 1 (5/10), 2 drops in 10,342 throws (9 in 8,648). The px entry below was measured with the old contact
