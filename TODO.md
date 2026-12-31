@@ -4766,3 +4766,12 @@ ndarrays each). Irrelevant at today's memory sizes; if memories grow toward 1e5+
   (wam_core 67f545d), so the scale may be fine at rest. To separate them: hold the arm still, hang a known weight on it, approach
   the pose from both sides, compare the change in commanded torque with weight x lever arm. The driver refuses a scale above 1.1
   (`wam_driver_node.cpp:370`).
+
+## Launcher start in the direct sim (2026-12-31, jrl finger-hand)
+
+- [ ] **7 balls at 0.42 s: the first launched ball comes 17 ms late in the direct sim, every attempt.** Its launch time lies before the
+  attempt starts (fall 0.751 s from 3.30 m, catch 0.734 s after the start), and an event in the past fires at once. Free fall fitted to the
+  recordings: `/retain/finger_hand/runs/{d_c7_f4,s_c7_cup}` attempt 2, ball of throw 2 starts 0.734 s before its planned catch, all later
+  balls 0.750 to 0.751. The cup catches it anyway; the finger hand has closed by then and threw that ball 6 to 20 cm off. Worked around with
+  `timing.first_throw_lead: 0.05`. Fix: in `cascade_juggler.py` (t0, line 440) start late enough for the earliest launch, and let
+  `MjBallLauncher.launch_at` warn about a time that has passed. It changes the opening of every direct 7-ball run, hence not done on the side.
